@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Videos - Tebi LLG{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='Videos and campaigns' title='Tebi LLG media centre' subtitle='A professional playlist-style video library for awareness, cleanup projects, peace messages, campaign clips, and the homepage story trailer.' %}
+
+<section class="section youtube-layout">
+  <div class="youtube-main">
+    <div class="youtube-player-shell">
+      <video controls preload="metadata" poster="{% if homepage_video and homepage_video.poster_static_path %}{% static homepage_video.poster_static_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer-poster.jpg' %}{% endif %}">
+        <source src="{% if homepage_video and homepage_video.static_video_path %}{% static homepage_video.static_video_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer.mp4' %}{% endif %}" type="video/mp4">
+        Your browser does not support this video.
+      </video>
+    </div>
+    <article class="youtube-article">
+      <p class="eyebrow">Featured documentary trailer</p>
+      <h2>Tebi LLG: Our Land, Our Peace, Our Future</h2>
+      <p>This trailer turns the raw community awareness and cleanup footage into a public story: identity, awareness, practical service, peace, and youth leadership. It is designed as the first video visitors see, like a featured YouTube premiere.</p>
+      <div class="button-row">
+        <a class="button primary" href="#all-videos">Browse playlist</a>
+        <a class="button secondary" href="{% url 'core:contact' %}">Share a project story</a>
+      </div>
+    </article>
+  </div>
+  <aside class="youtube-playlist">
+    <div class="playlist-header"><strong>Up next</strong><span>{{ videos|length }} videos</span></div>
+    {% for video in videos %}
+      <a class="playlist-row" href="#video-{{ forloop.counter }}">
+        <span class="playlist-thumb">{% if video.duration_label %}{{ video.duration_label }}{% else %}Play{% endif %}</span>
+        <span><strong>{{ video.title }}</strong><small>{{ video.get_category_display }}</small></span>
+      </a>
+    {% endfor %}
+  </aside>
+</section>
+
+<section class="section story-section">
+  <div>
+    <p class="eyebrow">Editorial direction</p>
+    <h2>The story beside every video.</h2>
+    <p>Each video is paired with a short article note so visitors understand why the clip matters, what it shows, and how it fits Tebi LLG's peace and development message.</p>
+  </div>
+  <div class="story-timeline">
+    <article><strong>Awareness</strong><span>Gathering, listening, and mobilizing ward participation.</span></article>
+    <article><strong>Cleanup</strong><span>Visible community projects and practical ownership.</span></article>
+    <article><strong>Peace</strong><span>Unity, respect, and cooperation as the public message.</span></article>
+    <article><strong>Youth</strong><span>Young people as leaders of future community change.</span></article>
+  </div>
+</section>
+
+<section id="all-videos" class="section surface-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">All source videos</p><h2>Playlists</h2></div>
+    <span>Video on the left, article beside it</span>
+  </div>
+  <div class="playlist-filter-bar">
+    <a href="#awareness-videos">Awareness</a>
+    <a href="#cleanup-videos">Cleanups</a>
+    <a href="#peace-videos">Peace</a>
+    <a href="#youth-videos">Youth</a>
+    <a href="#campaign-clips">Campaign clips</a>
+  </div>
+  <div class="playlist-grid">
+    {% for video in videos %}
+      {% if not video.is_homepage_featured %}
+        <div id="video-{{ forloop.counter }}">{% include 'content/video_card.html' with video=video %}</div>
+      {% endif %}
+    {% empty %}
+      <article class="video-card"><h2>No videos yet</h2><p>Run the seed command to load the source videos.</p></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="awareness-videos" class="section">
+  <div class="section-heading">
+    <div><p class="eyebrow">Community awareness</p><h2>Awareness playlist</h2></div>
+    <span>Public communication, local gathering, and ward participation</span>
+  </div>
+  <div class="playlist-grid compact-playlist">
+    {% for video in awareness_videos %}
+      {% include 'content/video_card.html' with video=video %}
+    {% empty %}
+      <article class="video-card"><h2>No awareness videos yet</h2><p>Run the seed command to load the source videos.</p></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="cleanup-videos" class="section surface-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">Community projects</p><h2>Cleanup and service playlist</h2></div>
+    <span>Practical action, teamwork, and visible development</span>
+  </div>
+  <div class="playlist-grid compact-playlist">
+    {% for video in cleanup_videos %}
+      {% include 'content/video_card.html' with video=video %}
+    {% empty %}
+      <article class="video-card"><h2>No cleanup videos yet</h2><p>Run the seed command to load the cleanup project videos.</p></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="peace-videos" class="section">
+  <div class="section-heading">
+    <div><p class="eyebrow">Peace awareness</p><h2>Peace message playlist</h2></div>
+    <span>Short message clips for unity and cooperation</span>
+  </div>
+  <div class="playlist-grid compact-playlist">
+    {% for video in peace_videos %}
+      {% include 'content/video_card.html' with video=video %}
+    {% empty %}
+      <article class="video-card"><h2>No peace videos yet</h2><p>Run the seed command to load the peace awareness clip.</p></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="youth-videos" class="section surface-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">Youth activity</p><h2>Sport and community video playlist</h2></div>
+    <span>Gallery videos managed from Django admin</span>
+  </div>
+  <div class="playlist-grid compact-playlist">
+    {% for video in youth_videos %}
+      {% include 'content/video_card.html' with video=video %}
+    {% empty %}
+      <article class="video-card"><h2>No youth activity videos yet</h2><p>Run the seed command to load the new Tebi youth videos.</p></article>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="campaign-clips" class="section premium-intro">
+  <div>
+    <p class="eyebrow">Generated campaign clips</p>
+    <h2>Ready-to-share awareness media</h2>
+    <p>These generated motion clips use official Tebi imagery and support the real MP4 footage as campaign storyboards.</p>
+  </div>
+  <div class="production-note"><strong>Client-ready media pack</strong><span>The script files are plain-text voiceover and campaign copy notes. Use the inline notes below, or download the .txt file when you need the wording for production.</span></div>
+</section>
+
+<section class="section card-grid three campaign-video-grid">
+  <article class="campaign-video-card">
+    <img src="{% static 'core/video/tebi-llg-peace-unity.gif' %}" alt="Tebi LLG peace and unity campaign clip">
+    <div>
+      <p class="eyebrow">Peace and Unity</p>
+      <h2>19 Wards. One Tebi LLG.</h2>
+      <p>From conflict to cooperation, together we build peace.</p>
+      <details class="script-note">
+        <summary>Voiceover notes</summary>
+        <p>A public awareness clip for reconciliation, ward unity, and shared future leadership.</p>
+        <p>Tebi LLG stands for peace, unity, youth leadership, and responsible development across all 19 council wards.</p>
+      </details>
+      <a class="script-download" href="{% static 'core/video/tebi-llg-peace-unity-script.txt' %}" download>Download voiceover notes</a>
+    </div>
+  </article>
+  <article class="campaign-video-card">
+    <img src="{% static 'core/video/tebi-llg-youth-future.gif' %}" alt="Tebi LLG youth future campaign clip">
+    <div>
+      <p class="eyebrow">Youth Development</p>
+      <h2>Youths of Tebi, Lead the Future.</h2>
+      <p>Empower youth. Build community. Inspire future.</p>
+      <details class="script-note">
+        <summary>Voiceover notes</summary>
+        <p>A youth mobilization clip for peace ambassadors, education, service, sports, culture, and environment care.</p>
+        <p>Together, we empower youth, build community, and inspire the future.</p>
+      </details>
+      <a class="script-download" href="{% static 'core/video/tebi-llg-youth-future-script.txt' %}" download>Download voiceover notes</a>
+    </div>
+  </article>
+  <article class="campaign-video-card">
+    <img src="{% static 'core/video/tebi-llg-foundation-partnership.gif' %}" alt="Tebi LLG foundation partnership campaign clip">
+    <div>
+      <p class="eyebrow">Partnership</p>
+      <h2>Tebi LLG and Foundation Partnership.</h2>
+      <p>Protect heritage, strengthen opportunity, serve every ward.</p>
+      <details class="script-note">
+        <summary>Voiceover notes</summary>
+        <p>A partner introduction clip for public notices, association transparency, and community development.</p>
+        <p>Tebi LLG stands for responsible development across all 19 council wards.</p>
+      </details>
+      <a class="script-download" href="{% static 'core/video/tebi-llg-foundation-partnership-script.txt' %}" download>Download voiceover notes</a>
+    </div>
+  </article>
+</section>
+
+<section class="section surface-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">YouTube library</p><h2>Published YouTube videos</h2></div>
+    <span>Managed by staff from Django admin</span>
+  </div>
+  <div class="playlist-grid compact-playlist">
+    {% for video in youtube_videos %}
+      {% include 'content/video_card.html' with video=video %}
+    {% empty %}
+      <article class="video-card"><h2>No YouTube videos yet</h2><p>Add YouTube links in Django admin to publish speeches, campaigns, announcements, and community stories here.</p></article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

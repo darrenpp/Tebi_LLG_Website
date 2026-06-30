@@ -1,0 +1,270 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Tebi Community Youth Development Foundation Inc{% endblock %}
+{% block meta_description %}Official website for Tebi Community Youth Development Foundation Inc: youth development, peace awareness, community media, public documents, news, events, forum, and AI helpdesk.{% endblock %}
+
+{% block content %}
+<section class="home-hero hero-slider" data-hero-slider>
+  {% if slides %}
+    {% for slide in slides %}
+      <article class="hero-slide home-hero-slide{% if forloop.first %} is-active{% endif %}">
+        {% if slide.image %}
+          <img class="home-hero-bg" src="{{ slide.image.url }}" alt="{{ slide.title }}">
+        {% elif slide.static_image_path %}
+          <img class="home-hero-bg" src="{% static slide.static_image_path %}" alt="{{ slide.title }}">
+        {% else %}
+          <img class="home-hero-bg" src="{% static 'core/img/tebi-youth-future.jpeg' %}" alt="{{ slide.title }}">
+        {% endif %}
+        <div class="home-hero-shade"></div>
+        <div class="home-hero-content">
+          <img class="home-hero-logo" src="{% static 'core/img/logo.jpeg' %}" alt="Tebi Community Youth Development Foundation Inc logo">
+          <p class="eyebrow">Tebi Community Youth Development Foundation Inc</p>
+          <h1>{{ slide.title }}</h1>
+          <p>{{ slide.subtitle }}</p>
+          <div class="button-row">
+            {% if slide.cta_label %}<a class="button primary" href="{{ slide.cta_url|default:'#' }}">{{ slide.cta_label }}</a>{% endif %}
+            <a class="button secondary" href="{% url 'members:signup' %}">Join Us</a>
+            <a class="button light" href="{% url 'helpdesk:helpdesk' %}">AI Helpdesk</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    {% for slide in default_slides %}
+      <article class="hero-slide home-hero-slide{% if forloop.first %} is-active{% endif %}">
+        <img class="home-hero-bg" src="{% static slide.image_url %}" alt="{{ slide.title }}">
+        <div class="home-hero-shade"></div>
+        <div class="home-hero-content">
+          <img class="home-hero-logo" src="{% static 'core/img/logo.jpeg' %}" alt="Tebi Community Youth Development Foundation Inc logo">
+          <p class="eyebrow">Tebi Community Youth Development Foundation Inc</p>
+          <h1>{{ slide.title }}</h1>
+          <p>{{ slide.subtitle }}</p>
+          <div class="button-row">
+            <a class="button primary" href="{{ slide.cta_url }}">{{ slide.cta_label }}</a>
+            <a class="button secondary" href="{% url 'members:signup' %}">Join Us</a>
+            <a class="button light" href="{% url 'helpdesk:helpdesk' %}">AI Helpdesk</a>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  {% endif %}
+  <div class="hero-controls" data-hero-dots></div>
+</section>
+
+<section class="home-action-strip" aria-label="Quick actions">
+  <a href="{% url 'content:program_list' %}"><strong>Programs</strong><span>Peace, law and order, development, tourism.</span></a>
+  <a href="{% url 'content:gallery' %}"><strong>Gallery</strong><span>Photos and videos with field captions.</span></a>
+  <a href="{% url 'content:document_list' %}"><strong>Documents</strong><span>Constitution and public notices.</span></a>
+  <a href="{% url 'core:contact' %}"><strong>Volunteer</strong><span>Contact the Foundation team.</span></a>
+</section>
+
+<section id="overview" class="section home-overview">
+  <div class="home-overview-copy">
+    <p class="eyebrow">Public foundation platform</p>
+    <h2>Youth leadership, community service, and transparent public records in one place.</h2>
+    <p>The website is organized around practical community needs: program information, media evidence, public documents, updates, events, forum participation, and helpdesk support for visitors who need quick answers.</p>
+    <div class="button-row">
+      <a class="button primary" href="{% url 'content:youth_development' %}">Youth development</a>
+      <a class="button secondary" href="{% url 'content:video_list' %}">Watch videos</a>
+    </div>
+  </div>
+  <div class="impact-board">
+    <div><strong>19</strong><span>Tebi LLG wards represented</span></div>
+    <div><strong>4</strong><span>Core development pillars</span></div>
+    <div><strong>{{ gallery_items|length }}+</strong><span>Featured community photos</span></div>
+    <div><strong>24/7</strong><span>AI helpdesk entry point</span></div>
+  </div>
+</section>
+
+<section id="updates" class="section surface-section update-hub">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Activity and transparency</p>
+      <h2>Latest updates and upcoming events</h2>
+    </div>
+    <a href="{% url 'content:news_list' %}">All news</a>
+  </div>
+  <div class="update-grid">
+    <div class="update-column">
+      {% for post in news_posts %}
+        <a class="update-card" href="{{ post.get_absolute_url }}">
+          <time datetime="{{ post.published_at|date:'c' }}">{{ post.published_at|date:'M j, Y' }}</time>
+          <strong>{{ post.title }}</strong>
+          <span>{{ post.excerpt|default:post.body|truncatewords:22 }}</span>
+        </a>
+      {% empty %}
+        <div class="update-card">
+          <time>Admin ready</time>
+          <strong>No published updates yet</strong>
+          <span>Create and publish posts in Django admin to keep this feed active.</span>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="event-column">
+      {% for event in upcoming_events %}
+        <article class="event-card">
+          <time datetime="{{ event.start_date|date:'Y-m-d' }}"><strong>{{ event.start_date|date:'d' }}</strong><span>{{ event.start_date|date:'M' }}</span></time>
+          <div>
+            <h3>{{ event.title }}</h3>
+            <p>{{ event.location }}</p>
+            <span>{{ event.description }}</span>
+          </div>
+        </article>
+      {% empty %}
+        <article class="event-card">
+          <time><strong>--</strong><span>Next</span></time>
+          <div>
+            <h3>No upcoming events published</h3>
+            <p>Add public events in Django admin.</p>
+            <span>Training, cleanup, sport, and community meetings can appear here.</span>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="programs" class="section program-outcomes">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Community pillars</p>
+      <h2>Programs visitors can understand quickly</h2>
+    </div>
+    <a href="{% url 'content:program_list' %}">View all programs</a>
+  </div>
+  <div class="card-grid four">
+    {% if programs %}
+      {% for program in programs %}
+        <article class="program-card outcome-card">
+          <span>{{ program.icon|default:'Tebi' }}</span>
+          <h3>{{ program.title }}</h3>
+          <p>{{ program.summary }}</p>
+          <small>Tracked through updates, media, forum discussion, and public records.</small>
+        </article>
+      {% endfor %}
+    {% else %}
+      {% for program in default_programs %}
+        <article class="program-card outcome-card">
+          <span>{{ program.icon }}</span>
+          <h3>{{ program.title }}</h3>
+          <p>{{ program.summary }}</p>
+          <small>Tracked through updates, media, forum discussion, and public records.</small>
+        </article>
+      {% endfor %}
+    {% endif %}
+  </div>
+</section>
+
+<section id="media" class="section media-story">
+  <div class="media-story-copy">
+    <p class="eyebrow">Media and storytelling</p>
+    <h2>Photos and videos explain the work faster than text alone.</h2>
+    <p>Gallery captions and video notes now carry the story behind each activity: sport, prayer, mentoring, cleanup, awareness, and youth leadership.</p>
+    <div class="button-row">
+      <a class="button primary" href="{% url 'content:gallery' %}">Open gallery</a>
+      <a class="button secondary" href="{% url 'content:video_list' %}">Open media centre</a>
+    </div>
+  </div>
+  <div class="media-story-panel">
+    <div class="cinematic-player">
+      <video controls preload="metadata" poster="{% if homepage_video and homepage_video.poster_static_path %}{% static homepage_video.poster_static_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer-poster.jpg' %}{% endif %}">
+        <source src="{% if homepage_video and homepage_video.static_video_path %}{% static homepage_video.static_video_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer.mp4' %}{% endif %}" type="video/mp4">
+        Your browser does not support the video tag.
+      </video>
+      <span>Homepage trailer | Awareness, cleanup, peace and youth leadership</span>
+    </div>
+  </div>
+</section>
+
+<section id="gallery-preview" class="section gallery-home">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Field gallery</p>
+      <h2>Youth, sport, prayer, and community participation</h2>
+    </div>
+    <a href="{% url 'content:gallery' %}">Full gallery</a>
+  </div>
+  <div class="gallery-preview-grid">
+    {% for item in gallery_items %}
+      <a class="gallery-preview-card story-preview-card" href="{% url 'content:gallery' %}">
+        <img src="{% if item.image %}{{ item.image.url }}{% else %}{% static item.static_image_path %}{% endif %}" alt="{{ item.title }}" loading="lazy" decoding="async">
+        <span>{{ item.title }}</span>
+        <small>{{ item.caption }}</small>
+      </a>
+    {% empty %}
+      <div class="list-card"><strong>Gallery is ready.</strong><span>Run the seed command or add gallery items in Django admin.</span></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="join" class="section community-grid-section">
+  <div class="community-panel join-panel">
+    <p class="eyebrow">Community engagement</p>
+    <h2>Join, volunteer, or start a moderated discussion.</h2>
+    <p>Members can register, submit forum topics for approval, and use the site to keep youth and community matters visible.</p>
+    <div class="button-row">
+      <a class="button primary" href="{% url 'members:signup' %}">Join Us</a>
+      <a class="button secondary" href="{% url 'forum:topic_list' %}">Forum</a>
+    </div>
+  </div>
+  <div class="community-panel">
+    <div class="section-heading compact-heading"><h2>Recent forum topics</h2><a href="{% url 'forum:topic_list' %}">Open forum</a></div>
+    <div class="stack-list">
+      {% for topic in topics %}
+        <a class="list-card" href="{{ topic.get_absolute_url }}"><strong>{{ topic.title }}</strong><span>{{ topic.body|truncatewords:18 }}</span><small>{{ topic.updated_at|date:'M j, Y' }}</small></a>
+      {% empty %}
+        <div class="list-card"><strong>Community forum is ready.</strong><span>Registered members can submit topics for moderation.</span></div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="transparency" class="section trust-section home-trust-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Trust and transparency</p>
+      <h2>Governance, contacts, and public documents</h2>
+    </div>
+    <a href="{% url 'core:about' %}">About governance</a>
+  </div>
+  <div class="trust-home-grid">
+    <div class="contact-card-list">
+      {% for contact in home_contacts %}
+        <article class="contact-mini-card">
+          <strong>{{ contact.name }}</strong>
+          <span>{{ contact.role }}</span>
+          {% if contact.phone %}<a href="tel:{{ contact.phone }}">{{ contact.phone }}</a>{% endif %}
+        </article>
+      {% endfor %}
+    </div>
+    <div class="document-mini-list">
+      {% for document in documents %}
+        <a class="document-card" href="{% if document.file %}{{ document.file.url }}{% else %}/static/{{ document.static_file_path }}{% endif %}" target="_blank" rel="noopener">
+          <strong>{{ document.title }}</strong>
+          <span>{{ document.description }}</span>
+          <em>Open document</em>
+        </a>
+      {% empty %}
+        <a class="document-card" href="{% static 'core/docs/constitution-tebi-community-youth-development-foundation.pdf' %}" target="_blank" rel="noopener">
+          <strong>Foundation Constitution</strong>
+          <span>Download the governing document PDF.</span>
+          <em>Open document</em>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section id="helpdesk" class="section helpdesk-callout">
+  <div>
+    <p class="eyebrow">AI Helpdesk and FAQ</p>
+    <h2>Fast answers with a clear fallback.</h2>
+    <p>Visitors can ask the helpdesk about programs, documents, media, membership, and community participation. The contact page also keeps FAQs and direct contact routes available.</p>
+  </div>
+  <div class="button-row">
+    <a class="button primary" href="{% url 'helpdesk:helpdesk' %}">Ask AI Helpdesk</a>
+    <a class="button secondary" href="{% url 'core:contact' %}">Contact and FAQ</a>
+  </div>
+</section>
+{% endblock %}

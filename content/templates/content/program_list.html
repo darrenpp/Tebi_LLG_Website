@@ -1,0 +1,7 @@
+﻿{% extends 'base.html' %}
+{% block title %}Programs - Tebi LLG{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='Programs' title='Peace, opportunity, heritage, and safe communities' subtitle='Admin-managed program areas for Tebi LLG and partner community work.' %}
+<section class="section card-grid two">{% if programs %}{% for program in programs %}<article class="program-card"><span>{{ program.icon }}</span><h2>{{ program.title }}</h2><p>{{ program.summary }}</p><a href="{{ program.get_absolute_url }}">Read more</a></article>{% endfor %}{% else %}{% for program in default_programs %}<article class="program-card"><h2>{{ program.title }}</h2><p>{{ program.summary }}</p><p>{{ program.body }}</p></article>{% endfor %}{% endif %}</section>
+{% endblock %}
+

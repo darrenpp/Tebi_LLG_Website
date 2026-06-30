@@ -1,0 +1,7 @@
+﻿{% extends 'base.html' %}
+{% block title %}AI Helpdesk - Tebi LLG{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='AI Helpdesk' title='Ask about Tebi LLG' subtitle='Get quick help with programs, documents, forum membership, videos, and youth development.' %}
+<section class="section helpdesk-layout"><div class="chat-panel" data-chat-panel data-endpoint="{% url 'helpdesk:chat_api' %}"><div class="chat-log" data-chat-log><div class="bot-bubble">Hello. Ask me about Tebi LLG programs, documents, the forum, videos, or youth development.</div></div><form class="chat-form" data-chat-form>{% csrf_token %}<input data-chat-input placeholder="Type your question..." aria-label="Ask the AI Helpdesk"><button class="button primary" type="submit">Ask</button></form></div><aside class="faq-panel"><h2>Helpful FAQs</h2>{% for faq in faqs %}<details><summary>{{ faq.question }}</summary><p>{{ faq.answer }}</p></details>{% empty %}<p>FAQs can be added by staff in Django admin.</p>{% endfor %}</aside></section>
+{% endblock %}
+

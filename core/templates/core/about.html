@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}About - Tebi Community Youth Development Foundation Inc{% endblock %}
+{% block meta_description %}Official constitution, objects, governance, membership, committee, finance, records, and public documents for Tebi Community Youth Development Foundation Inc.{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='About the Foundation' title='Tebi Community Youth Development Foundation Inc' subtitle='A community-based public benefit association serving the youth of Tebi LLG through agriculture, peace, sport, enterprise, advocacy, education, partnerships, tourism, and environmental sustainability.' %}
+
+<section class="section constitution-summary">
+  <div class="constitution-intro">
+    <p class="eyebrow">Governing document</p>
+    <h2>Constitution adopted on 5 May 2026</h2>
+    <p>The constitution establishes the rules, objects, and governance framework for the Foundation. Members, committee members, and people acting on behalf of the Foundation agree to be bound by its terms.</p>
+    <div class="button-row">
+      <a class="button primary" href="{% static 'core/docs/constitution-tebi-community-youth-development-foundation.pdf' %}" target="_blank" rel="noopener">Download constitution</a>
+      <a class="button secondary" href="{% url 'content:gallery' %}">Open gallery</a>
+    </div>
+  </div>
+  <dl class="constitution-facts">
+    {% for label, value in constitution_facts %}
+      <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+    {% endfor %}
+  </dl>
+</section>
+
+<section class="section surface-section">
+  <div class="section-heading"><div><p class="eyebrow">Part 1</p><h2>Preliminary definitions</h2></div><span>Legal terms used in the constitution</span></div>
+  <div class="definition-grid">{% for label, value in constitution_definitions %}<article><strong>{{ label }}</strong><span>{{ value }}</span></article>{% endfor %}</div>
+</section>
+
+<section class="section">
+  <div class="section-heading"><div><p class="eyebrow">Part 2</p><h2>Objects and powers</h2></div><span>Primary object: agriculture and economic empowerment</span></div>
+  <div class="constitution-object-grid">{% for title, text in constitution_objects %}<article><h3>{{ title }}</h3><p>{{ text }}</p></article>{% endfor %}</div>
+  <div class="constitution-powers"><h3>Powers of the Association</h3><ol>{% for power in constitution_powers %}<li>{{ power }}</li>{% endfor %}</ol></div>
+</section>
+
+<section class="section surface-section">
+  <div class="section-heading"><div><p class="eyebrow">Part 4</p><h2>Management Committee</h2></div><span>Total committee size: 8 persons</span></div>
+  <div class="committee-table" role="table" aria-label="Management Committee positions and responsibilities">
+    <div role="row" class="committee-head"><span role="columnheader">Position</span><span role="columnheader">Responsibility</span></div>
+    {% for position, responsibility in constitution_committee %}
+      <div role="row"><strong role="cell">{{ position }}</strong><span role="cell">{{ responsibility }}</span></div>
+    {% endfor %}
+  </div>
+  <p class="constitution-note">The Committee may co-opt up to 2 additional members, such as a Reconciliation Officer or Safeguarding Officer, with voting rights only on matters within their portfolio unless the Committee resolves otherwise by Ordinary Resolution.</p>
+</section>
+
+<section class="section constitution-governance">
+  <div class="section-heading"><div><p class="eyebrow">Governance rules</p><h2>Membership, finance, meetings, records, and legal status</h2></div></div>
+  <div class="governance-grid">{% for title, points in constitution_governance %}<article><h3>{{ title }}</h3><ul>{% for point in points %}<li>{{ point }}</li>{% endfor %}</ul></article>{% endfor %}</div>
+</section>
+
+<section class="section surface-section constitution-adoption">
+  <div>
+    <p class="eyebrow">Part 10</p>
+    <h2>Adoption and signatures</h2>
+    <p>The amended constitution was adopted by Special Resolution of the Foundation on 5 May 2026 and adopted by the Management Committee as the governing document of the Association.</p>
+  </div>
+  <div class="signatory-list">
+    {% for name, position in constitution_signatories %}<article><strong>{{ name }}</strong><span>{{ position }}</span></article>{% endfor %}
+    <article><strong>Witness: {{ constitution_witness.0 }}</strong><span>{{ constitution_witness.1 }}</span></article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-heading"><div><p class="eyebrow">Public documents</p><h2>Download association documents</h2></div><a href="{% url 'content:document_list' %}">View all documents</a></div>
+  <div class="card-grid two">{% for document in documents %}<a class="document-card" href="{% if document.file %}{{ document.file.url }}{% else %}/static/{{ document.static_file_path }}{% endif %}" target="_blank" rel="noopener"><strong>{{ document.title }}</strong><span>{{ document.description }}</span><em>Download PDF</em></a>{% empty %}<a class="document-card" href="{% static 'core/docs/constitution-tebi-community-youth-development-foundation.pdf' %}" target="_blank" rel="noopener"><strong>Foundation Constitution</strong><span>Download the governing document PDF.</span><em>Download PDF</em></a>{% endfor %}</div>
+</section>
+{% endblock %}

@@ -1,0 +1,16 @@
+﻿{% extends 'base.html' %}
+{% block title %}Ward Directory - Tebi LLG{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='Members' title='Tebi LLG ward directory' subtitle='Registered members grouped under their selected council ward.' %}
+<section class="section ward-grid">
+  {% for ward in wards %}
+    <article class="ward-card">
+      <div class="ward-card-head"><span>{{ ward.code|stringformat:'02d' }}</span><h2>{{ ward.name }}</h2></div>
+      <p>{{ ward.members.count }} registered member{{ ward.members.count|pluralize }}</p>
+      <div class="ward-member-list">
+        {% for profile in ward.members.all|slice:':8' %}<small>{{ profile.user.username }}</small>{% empty %}<small>No registered members yet.</small>{% endfor %}
+      </div>
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}

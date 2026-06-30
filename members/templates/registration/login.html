@@ -1,0 +1,6 @@
+﻿{% extends 'base.html' %}
+{% block title %}Login - Tebi LLG{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='Members' title='Member login' subtitle='Login to post forum topics and replies.' %}<section class="section narrow"><form class="panel-form" method="post">{% csrf_token %}{% include 'partials/form_errors.html' %}{{ form.as_p }}<button class="button primary" type="submit">Login</button><p>Need an account? <a href="{% url 'members:signup' %}">Sign up</a>.</p></form></section>
+{% endblock %}
+

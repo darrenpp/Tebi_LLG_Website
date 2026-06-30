@@ -1,0 +1,18 @@
+﻿{% extends 'base.html' %}
+{% block title %}Join Tebi LLG Forum{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='Members' title='Create a member account' subtitle='Select your correct Tebi LLG ward so your account can be grouped with your local ward community.' %}
+<section class="section two-column align-start">
+  <form class="panel-form" method="post">
+    {% csrf_token %}
+    {% include 'partials/form_errors.html' %}
+    {{ form.as_p }}
+    <button class="button primary" type="submit">Create account</button>
+  </form>
+  <aside class="faq-panel">
+    <h2>Ward grouping</h2>
+    <p>When you sign up, your selected ward is saved to your member profile. Admins and moderators can then sort members by ward for communication, reporting, and community coordination.</p>
+    <p>The ward list contains the 19 Tebi Rural LLG council wards.</p>
+  </aside>
+</section>
+{% endblock %}

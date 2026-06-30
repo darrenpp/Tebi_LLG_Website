@@ -1,0 +1,7 @@
+﻿{% extends 'base.html' %}
+{% block title %}{{ program.seo_title|default:program.title }} - Tebi LLG{% endblock %}
+{% block meta_description %}{{ program.seo_description|default:program.summary }}{% endblock %}
+{% block meta_keywords %}{{ program.seo_keywords|default:'Tebi LLG, program, community development' }}{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='Program' title=program.title subtitle=program.summary %}<section class="section readable"><p>{{ program.body|linebreaks }}</p></section>
+{% endblock %}

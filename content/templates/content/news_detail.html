@@ -1,0 +1,8 @@
+﻿{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ post.seo_title|default:post.title }} - Tebi LLG{% endblock %}
+{% block meta_description %}{{ post.seo_description|default:post.excerpt|default:post.body|truncatewords:24 }}{% endblock %}
+{% block meta_keywords %}{{ post.seo_keywords|default:'Tebi LLG, news, community update' }}{% endblock %}
+{% block content %}
+<section class="article-hero"><p class="eyebrow">{{ post.published_at|date:'M j, Y' }}</p><h1>{{ post.title }}</h1><p>{{ post.excerpt }}</p></section><section class="section readable">{% if post.image_url %}<img class="article-image" src="{% if post.image %}{{ post.image.url }}{% else %}{% static post.static_image_path %}{% endif %}" alt="{{ post.title }}">{% endif %}<div>{{ post.body|linebreaks }}</div></section>
+{% endblock %}

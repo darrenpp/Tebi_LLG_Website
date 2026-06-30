@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Gallery - Tebi Community Youth Development Foundation Inc{% endblock %}
+{% block meta_description %}Photo and video gallery for Tebi Community Youth Development Foundation Inc community sport, youth leadership, and Tebi LLG events.{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='Gallery' title='Community photos and videos' subtitle='A dynamic gallery of youth sport, teamwork, prayer, community participation, and Tebi LLG foundation activity.' %}
+
+<section class="section gallery-feature">
+  <div>
+    <p class="eyebrow">Youth and community</p>
+    <h2>Images from the field</h2>
+    <p>These records show the Foundation's youth network in action through sport, team gathering, prayer, mentoring, and community connection.</p>
+    <p class="gallery-stats" data-gallery-count>{{ gallery_items|length }} photos <strong>&bull;</strong> {{ gallery_videos|length }} videos</p>
+  </div>
+  {% with featured_item=gallery_items.0 %}
+    {% if featured_item %}
+      {% if featured_item.image %}
+        <img class="gallery-feature-image" src="{{ featured_item.image.url }}" alt="{{ featured_item.title }}" loading="eager" decoding="async">
+      {% elif featured_item.static_image_path %}
+        <img class="gallery-feature-image" src="{% static featured_item.static_image_path %}" alt="{{ featured_item.title }}" loading="eager" decoding="async">
+      {% else %}
+        <img class="gallery-feature-image" src="{% static 'core/img/logo.jpeg' %}" alt="{{ featured_item.title }}" loading="eager" decoding="async">
+      {% endif %}
+    {% else %}
+      <img class="gallery-feature-image" src="{% static 'core/img/logo.jpeg' %}" alt="Tebi Community Youth Development Foundation Inc logo" loading="eager" decoding="async">
+    {% endif %}
+  {% endwith %}
+</section>
+
+<section class="section surface-section">
+  <div class="section-heading">
+    <div><p class="eyebrow">Photo gallery</p><h2>All uploaded pictures</h2></div>
+    <span>{{ gallery_items|length }} photos</span>
+  </div>
+  <div class="gallery-toolbar" data-gallery-filters>
+    {% for filter in gallery_filters %}
+      <button
+        type="button"
+        class="gallery-filter-chip{% if forloop.first %} is-active{% endif %}"
+        data-media-filter="{{ filter.value }}"
+      >
+        {{ filter.label }}
+      </button>
+    {% endfor %}
+  </div>
+  <div class="gallery-grid">
+    {% for item in gallery_items %}
+      <article
+        class="gallery-card media-card"
+        data-media-type="photo"
+        data-media-title="{{ item.title }}"
+        data-media-caption="{{ item.caption }}"
+        data-media-tags="{{ item.gallery_category }}"
+      >
+        <button
+          type="button"
+          class="gallery-card-media"
+          data-lightbox-open
+          data-lightbox-src="{% if item.image %}{{ item.image.url }}{% elif item.static_image_path %}{% static item.static_image_path %}{% else %}{% static 'core/img/logo.jpeg' %}{% endif %}"
+          data-lightbox-title="{{ item.title }}"
+          data-lightbox-caption="{{ item.caption }}"
+        >
+          <img
+            src="{% if item.image %}{{ item.image.url }}{% elif item.static_image_path %}{% static item.static_image_path %}{% else %}{% static 'core/img/logo.jpeg' %}{% endif %}"
+            alt="{{ item.title }}"
+            loading="lazy"
+            decoding="async"
+          >
+          <span class="gallery-card-overlay">
+            <span class="gallery-card-overlay-label">View full image</span>
+            <strong>{{ item.title }}</strong>
+          </span>
+        </button>
+        <div>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.caption }}</p>
+        </div>
+      </article>
+    {% empty %}
+      <article class="gallery-card empty-gallery">
+        <div><h3>No photos yet</h3><p>Run the seed command or add gallery items in Django admin.</p></div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-heading">
+    <div><p class="eyebrow">Video gallery</p><h2>Community activity videos</h2></div>
+    <span>{{ gallery_videos|length }} videos</span>
+  </div>
+  <div class="playlist-grid compact-playlist" data-gallery-videos>
+    {% for video in gallery_videos %}
+      {% include 'content/video_card.html' with video=video %}
+    {% empty %}
+      <article class="video-card"><h2>No gallery videos yet</h2><p>Add local MP4 paths in Django admin or run the seed command.</p></article>
+    {% endfor %}
+  </div>
+</section>
+
+<p class="gallery-empty-state" data-gallery-empty hidden>No media matches this filter.</p>
+
+<div class="gallery-lightbox" id="gallery-lightbox" aria-hidden="true">
+  <button type="button" class="lightbox-close" data-lightbox-close aria-label="Close gallery image viewer">&times;</button>
+  <button type="button" class="lightbox-nav lightbox-prev" data-lightbox-prev aria-label="Previous image">&lsaquo;</button>
+  <div class="lightbox-panel">
+    <img class="lightbox-image" data-lightbox-image src="" alt="">
+    <div class="lightbox-caption" data-lightbox-caption-wrap>
+      <h3 data-lightbox-title></h3>
+      <p data-lightbox-caption></p>
+    </div>
+  </div>
+  <button type="button" class="lightbox-nav lightbox-next" data-lightbox-next aria-label="Next image">&rsaquo;</button>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const lightbox = document.querySelector('#gallery-lightbox');
+    const lightboxImage = lightbox?.querySelector('[data-lightbox-image]');
+    const lightboxTitle = lightbox?.querySelector('[data-lightbox-title]');
+    const lightboxCaption = lightbox?.querySelector('[data-lightbox-caption]');
+    const captionWrap = lightbox?.querySelector('[data-lightbox-caption-wrap]');
+    const closeButton = lightbox?.querySelector('[data-lightbox-close]');
+    const prevButton = lightbox?.querySelector('[data-lightbox-prev]');
+    const nextButton = lightbox?.querySelector('[data-lightbox-next]');
+    const photos = Array.from(document.querySelectorAll('[data-lightbox-open]'));
+    const mediaCards = Array.from(document.querySelectorAll('.gallery-card[data-media-type], .video-card[data-media-type]'));
+    const filterButtons = document.querySelectorAll('[data-media-filter]');
+    const noPhotoState = document.querySelector('[data-gallery-empty]');
+    const focusableSelector = '[data-lightbox-close], [data-lightbox-prev], [data-lightbox-next]';
+    let currentPhotoIndex = 0;
+    let lastFocusedElement = null;
+    let captionTimer = null;
+
+    const sanitize = (value) => (value || '').toString().trim().toLowerCase();
+    const getTagSet = (card) => {
+      const tags = sanitize(card.getAttribute('data-media-tags') || '');
+      return new Set(tags.split(',').map((tag) => tag.trim()).filter(Boolean));
+    };
+
+    const renderCaption = (title, caption) => {
+      if (!lightboxCaption || !lightboxTitle || !captionWrap) {
+        return;
+      }
+
+      captionWrap.classList.remove('is-visible');
+      captionWrap.setAttribute('aria-live', 'polite');
+
+      if (captionTimer) {
+        window.clearTimeout(captionTimer);
+      }
+
+      captionTimer = window.setTimeout(() => {
+        lightboxTitle.textContent = title;
+        lightboxCaption.textContent = caption;
+        requestAnimationFrame(() => {
+          captionWrap.classList.add('is-visible');
+        });
+      }, 130);
+    };
+
+    const openLightbox = (index) => {
+      if (!lightbox || !photos[index]) {
+        return;
+      }
+
+      const photoSource = photos[index];
+      const src = photoSource.dataset.lightboxSrc;
+      const title = photoSource.dataset.lightboxTitle || '';
+      const caption = photoSource.dataset.lightboxCaption || '';
+
+      if (!src) {
+        return;
+      }
+
+      currentPhotoIndex = index;
+      lightboxImage.src = src;
+      lightboxImage.alt = title;
+      renderCaption(title, caption);
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('no-scroll');
+
+      lastFocusedElement = document.activeElement;
+      requestAnimationFrame(() => closeButton?.focus());
+    };
+
+    const closeLightbox = () => {
+      if (!lightbox) {
+        return;
+      }
+
+      lightbox.classList.remove('is-open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('no-scroll');
+
+      if (lightboxImage) {
+        lightboxImage.src = '';
+        lightboxImage.alt = '';
+      }
+      if (lightboxTitle) {
+        lightboxTitle.textContent = '';
+      }
+      if (lightboxCaption) {
+        lightboxCaption.textContent = '';
+      }
+      if (captionWrap) {
+        captionWrap.classList.remove('is-visible');
+      }
+      if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+        lastFocusedElement.focus();
+      }
+    };
+
+    const showNextPhoto = (step) => {
+      const shownCards = photos.filter((photo) => !photo.closest('.gallery-card[data-media-type], .video-card[data-media-type]')?.classList.contains('is-hidden'));
+      if (!shownCards.length) {
+        return;
+      }
+
+      const currentSource = photos[currentPhotoIndex];
+      const visibleIndex = shownCards.indexOf(currentSource);
+      const nextVisibleIndex = (visibleIndex + step + shownCards.length) % shownCards.length;
+      currentPhotoIndex = Number(photos.indexOf(shownCards[nextVisibleIndex]));
+      openLightbox(currentPhotoIndex);
+    };
+
+    const getFocusableElements = () => Array.from(lightbox?.querySelectorAll(focusableSelector) || []);
+
+    const trapFocus = (event) => {
+      const focusableElements = getFocusableElements();
+      if (!focusableElements.length) {
+        event.preventDefault();
+        return;
+      }
+
+      const first = focusableElements[0];
+      const last = focusableElements[focusableElements.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      }
+      if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (!lightbox || !lightbox.classList.contains('is-open')) {
+        return;
+      }
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeLightbox();
+        return;
+      }
+      if (event.key === 'Tab') {
+        trapFocus(event);
+        return;
+      }
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        showNextPhoto(-1);
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        showNextPhoto(1);
+      }
+    };
+
+    const setHiddenState = (card, isHidden) => {
+      card.classList.toggle('is-hidden', isHidden);
+      card.toggleAttribute('hidden', isHidden);
+      card.setAttribute('aria-hidden', isHidden ? 'true' : 'false');
+    };
+
+    const applyFilter = (value) => {
+      const filter = sanitize(value);
+      let visibleCount = 0;
+
+      mediaCards.forEach((card) => {
+        const tags = getTagSet(card);
+        const isPhoto = card.dataset.mediaType === 'photo';
+        const isVideo = card.dataset.mediaType === 'video';
+        const isFilterPhoto = filter === 'photo';
+        const isFilterVideo = filter === 'video';
+        const matchesFilter =
+          filter === 'all' ||
+          (isFilterPhoto && isPhoto) ||
+          (isFilterVideo && isVideo) ||
+          (!isFilterPhoto && !isFilterVideo && tags.has(filter));
+
+        setHiddenState(card, !matchesFilter);
+        if (!card.classList.contains('is-hidden')) {
+          visibleCount += 1;
+        }
+      });
+
+      if (noPhotoState) {
+        noPhotoState.hidden = visibleCount !== 0;
+      }
+    };
+
+    photos.forEach((photo, index) => {
+      photo.addEventListener('click', () => {
+        if (photo.closest('.is-hidden')) {
+          return;
+        }
+        openLightbox(index);
+      });
+    });
+
+    closeButton?.addEventListener('click', closeLightbox);
+    prevButton?.addEventListener('click', () => showNextPhoto(-1));
+    nextButton?.addEventListener('click', () => showNextPhoto(1));
+    lightbox?.addEventListener('click', (event) => {
+      if (event.target === lightbox) {
+        closeLightbox();
+      }
+    });
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    filterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        filterButtons.forEach((item) => item.classList.remove('is-active'));
+        button.classList.add('is-active');
+        applyFilter(button.dataset.mediaFilter);
+      });
+    });
+
+    applyFilter('all');
+  });
+</script>
+{% endblock %}

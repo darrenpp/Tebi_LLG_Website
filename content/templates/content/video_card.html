@@ -1,0 +1,27 @@
+{% load static %}
+<article
+  class="video-card media-card playlist-card"
+  data-media-type="video"
+  data-media-title="{{ video.title }}"
+  data-media-caption="{{ video.description }}"
+  data-media-tags="{{ video.gallery_filter_tag }}"
+  data-category="{{ video.category }}"
+  data-gallery-category="{{ video.gallery_filter_tag }}"
+>
+  <div class="video-frame playlist-video-frame">
+    {% if video.static_video_path %}
+      <video controls preload="metadata" loading="lazy" {% if video.poster_static_path %}poster="{% static video.poster_static_path %}"{% else %}poster="{% static 'core/img/logo.jpeg' %}"{% endif %}>
+        <source src="{% static video.static_video_path %}" type="video/mp4">
+        Your browser does not support this video.
+      </video>
+    {% else %}
+      <iframe src="{{ video.embed_url }}" title="{{ video.title }}" loading="lazy" allowfullscreen></iframe>
+    {% endif %}
+  </div>
+  <aside class="video-article">
+    <p class="eyebrow">{{ video.get_category_display }}{% if video.duration_label %} | {{ video.duration_label }}{% endif %}</p>
+    <h2>{{ video.title }}</h2>
+    <p>{{ video.description }}</p>
+    {% if video.story_summary %}<div class="article-note"><strong>Story article</strong><p>{{ video.story_summary }}</p></div>{% endif %}
+  </aside>
+</article>

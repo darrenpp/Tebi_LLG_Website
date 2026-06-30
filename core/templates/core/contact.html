@@ -1,0 +1,24 @@
+﻿{% extends 'base.html' %}
+{% block title %}Contact - Tebi Community Youth Development Foundation Inc{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='Contact' title='Contact the Foundation' subtitle='Reach Tebi Community Youth Development Foundation Inc in Tari-Pori District, Hela Province, Papua New Guinea.' %}
+<section class="section two-column align-start">
+  <form method="post" class="panel-form">
+    {% csrf_token %}
+    <label>Name<input name="name" required></label>
+    <label>Email<input type="email" name="email" required></label>
+    <label>Message<textarea name="message" rows="7" required></textarea></label>
+    <button class="button primary" type="submit">Send message</button>
+  </form>
+  <aside class="contact-official-card">
+    <p class="eyebrow">Official contact information</p>
+    <h2>Tebi Community Youth Development Foundation Inc</h2>
+    <div class="contact-line"><strong>Location</strong><span>Tari-Pori District, Hela Province, Papua New Guinea</span></div>
+    <div class="contact-line"><strong>Contact person</strong><span>Hipson Homai Aiyopa<br><a href="tel:+67572579632">+675 7257 9632</a></span></div>
+    <div class="contact-line"><strong>Secretary</strong><span>Sebastian Lema<br><a href="tel:+67570685927">+675 7068 5927</a></span></div>
+    <div class="contact-line"><strong>Email</strong><span><a href="mailto:tebiyouthfoundationinc@gmail.com">tebiyouthfoundationinc@gmail.com</a></span></div>
+    <p class="contact-note">For community projects, youth development, ward coordination, documents, forum support, or media enquiries, contact the Foundation through the details above.</p>
+  </aside>
+</section>
+<section class="section surface-section"><div class="faq-panel"><h2>Common questions</h2>{% for faq in faqs %}<details><summary>{{ faq.question }}</summary><p>{{ faq.answer }}</p></details>{% empty %}<p>FAQs can be added from Django admin. The AI Helpdesk is also available for program and document questions.</p>{% endfor %}</div></section>
+{% endblock %}

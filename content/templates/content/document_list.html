@@ -1,0 +1,7 @@
+﻿{% extends 'base.html' %}
+{% block title %}Documents - Tebi LLG{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='Documents' title='Association and public documents' subtitle='Download public notices and council documents.' %}
+<section class="section card-grid two">{% for document in documents %}<a class="document-card" href="{% if document.file %}{{ document.file.url }}{% else %}/static/{{ document.static_file_path }}{% endif %}" target="_blank" rel="noopener"><strong>{{ document.title }}</strong><span>{{ document.description }}</span><em>Download PDF</em></a>{% empty %}<a class="document-card" href="/static/core/docs/notice-of-intention-association.pdf" target="_blank" rel="noopener"><strong>Notice of Intention to Apply for Incorporation</strong><span>Download the provided association notice PDF.</span></a><a class="document-card" href="/static/core/docs/registered-notice-association.pdf" target="_blank" rel="noopener"><strong>Registered Notice of Intention</strong><span>Download the provided public association notice PDF.</span></a>{% endfor %}</section>
+{% endblock %}
+

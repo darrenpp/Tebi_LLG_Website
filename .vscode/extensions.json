@@ -1,0 +1,14 @@
+{
+  "recommendations": [
+    "ms-python.python",
+    "ms-python.vscode-pylance",
+    "ms-python.debugpy"
+  ],
+  "unwantedRecommendations": [
+    "geecode.geecode-python",
+    "tht13.python",
+    "mgesbert.python-path",
+    "almenon.arepl",
+    "littlefoxteam.vscode-python-test-adapter"
+  ]
+}

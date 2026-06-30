@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}News - Tebi LLG{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='News' title='Council and community updates' subtitle='Official updates, program stories, and association news can be published by staff.' %}
+
+<section class="section card-grid three">
+  {% for post in posts %}
+    <article class="news-card">
+      <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+      <p>{{ post.excerpt|default:post.body|truncatewords:26 }}</p>
+      <span>{{ post.published_at|date:'M j, Y' }}</span>
+    </article>
+  {% empty %}
+    <article class="news-card">
+      <h2>No news posts yet</h2>
+      <p>Create published posts in Django admin to populate this page.</p>
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}

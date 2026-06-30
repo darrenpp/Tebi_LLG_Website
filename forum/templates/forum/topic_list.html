@@ -1,0 +1,7 @@
+﻿{% extends 'base.html' %}
+{% block title %}Forum - Tebi LLG{% endblock %}
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='Forum' title='Community discussion forum' subtitle='Read approved discussions publicly. Registered members can post topics and replies for moderation.' %}
+<section class="section forum-shell"><div class="section-heading"><h2>Latest discussions</h2>{% if user.is_authenticated %}<a class="button primary" href="{% url 'forum:create_topic' %}">Start topic</a>{% else %}<a class="button primary" href="{% url 'login' %}">Login to post</a>{% endif %}</div><div class="stack-list">{% for topic in topics %}<a class="list-card forum-topic" href="{{ topic.get_absolute_url }}"><strong>{{ topic.title }}</strong><span>{{ topic.body|truncatewords:28 }}</span><small>{{ topic.category|default:'General' }} by {{ topic.author.username }} - {{ topic.status }}</small></a>{% empty %}<div class="list-card"><strong>No topics yet</strong><span>Registered members can start the first discussion.</span></div>{% endfor %}</div></section>
+{% endblock %}
+
