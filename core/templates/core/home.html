@@ -168,8 +168,8 @@
   </div>
   <div class="media-story-panel">
     <div class="cinematic-player">
-      <video controls preload="metadata" poster="{% if homepage_video and homepage_video.poster_static_path %}{% static homepage_video.poster_static_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer-poster.jpg' %}{% endif %}">
-        <source src="{% if homepage_video and homepage_video.static_video_path %}{% static homepage_video.static_video_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer.mp4' %}{% endif %}" type="video/mp4">
+      <video class="lazy-video" controls preload="none" poster="{% if homepage_video and homepage_video.poster_static_path %}{% static homepage_video.poster_static_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer-poster.jpg' %}{% endif %}">
+        <source data-src="{% if homepage_video and homepage_video.static_video_path %}{% static homepage_video.static_video_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer.mp4' %}{% endif %}" type="video/mp4">
         Your browser does not support the video tag.
       </video>
       <span>Homepage trailer | Awareness, cleanup, peace and youth leadership</span>

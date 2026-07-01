@@ -336,8 +336,31 @@ h3 {
   line-height:1.18;
 }
 
-.section {
-  display:block;
+.section.two-column,
+.section.card-grid,
+.section.helpdesk-layout,
+.section.premium-intro,
+.section.story-section,
+.section.youtube-layout,
+.section.ward-grid,
+.section.constitution-summary,
+.section.constitution-adoption,
+.section.gallery-feature,
+.section.home-overview,
+.section.media-story,
+.section.community-grid-section,
+.section.trust-home-grid {
+  display:grid;
+}
+
+.section.helpdesk-callout {
+  display:flex;
+}
+
+@media (max-width:1100px) {
+  .section.helpdesk-callout {
+    display:grid;
+  }
 }
 
 .section > p,
@@ -547,6 +570,74 @@ h3 {
   border:0;
 }
 
+.form-field {
+  display:grid;
+  gap:.45rem;
+}
+
+.form-field label {
+  color:var(--forest);
+  font-weight:900;
+}
+
+.required-marker {
+  color:var(--ember);
+  margin-left:.2rem;
+}
+
+.field-help {
+  margin:0;
+  color:var(--muted);
+  font-size:.92rem;
+  line-height:1.45;
+}
+
+.field-error {
+  margin:0;
+  color:#8a260e;
+  font-weight:800;
+}
+
+.form-field.has-error input,
+.form-field.has-error textarea,
+.form-field.has-error select {
+  border-color:#d9471f;
+  box-shadow:0 0 0 3px rgba(217,71,31,.12);
+}
+
+.form-footnote {
+  margin:0;
+  color:var(--muted);
+}
+
+.honeypot {
+  position:absolute;
+  left:-100vw;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+}
+
+.helpdesk-notice {
+  margin:0 0 1rem;
+  padding:.9rem 1rem;
+  border-radius:18px;
+  color:#244a39;
+  background:rgba(223,247,240,.9);
+  border:1px solid rgba(16,35,28,.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration:0.001ms!important;
+    animation-iteration-count:1!important;
+    scroll-behavior:auto!important;
+    transition-duration:0.001ms!important;
+  }
+}
+
 @media (max-width:1100px) {
   .foundation-brand {
     max-width:min(500px,58vw);
@@ -563,6 +654,8 @@ h3 {
     border:1px solid rgba(16,35,28,.14);
     backdrop-filter:blur(18px);
     -webkit-backdrop-filter:blur(18px);
+    max-height:calc(100vh - 6rem);
+    overflow:auto;
   }
 
   .site-nav a,
@@ -578,6 +671,10 @@ h3 {
 
   .section-heading span {
     text-align:left;
+  }
+
+  .section.helpdesk-callout {
+    display:grid;
   }
 }
 

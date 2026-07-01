@@ -21,6 +21,10 @@ class RateLimitedLoginView(LoginView):
 
 def signup(request):
     if request.method == 'POST':
+        allowed, _ = rate_limit(request, 'signup', limit=5, window=900)
+        if not allowed:
+            messages.error(request, 'Too many signup attempts. Please wait a few minutes and try again.')
+            return render(request, 'members/signup.html', {'form': MemberSignUpForm()})
         form = MemberSignUpForm(request.POST)
         if form.is_valid():
             user = form.save(); login(request, user)

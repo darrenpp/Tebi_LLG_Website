@@ -1,6 +1,13 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% block title %}Start Forum Topic{% endblock %}
 {% block content %}
-{% include 'partials/page_hero.html' with eyebrow='Forum' title='Start a respectful community topic' subtitle='Topics may be reviewed by moderators before public display.' %}<section class="section narrow"><form class="panel-form" method="post">{% csrf_token %}{% include 'partials/form_errors.html' %}{{ form.as_p }}<button class="button primary" type="submit">Submit topic</button></form></section>
+{% include 'partials/page_hero.html' with eyebrow='Forum' title='Start a respectful community topic' subtitle='Topics may be reviewed by moderators before public display.' %}
+<section class="section narrow">
+  <form class="panel-form" method="post">
+    {% csrf_token %}
+    {% include 'partials/form_errors.html' %}
+    {% include 'partials/form_fields.html' %}
+    <button class="button primary" type="submit">Submit topic</button>
+  </form>
+</section>
 {% endblock %}
-

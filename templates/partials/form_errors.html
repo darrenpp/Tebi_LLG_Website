@@ -1,2 +1,7 @@
-﻿{% if form.errors %}<div class="form-errors">Please review the highlighted fields and try again.</div>{% endif %}
-
+{% if form.non_field_errors %}
+  <div class="form-errors">
+    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+  </div>
+{% elif form.errors %}
+  <div class="form-errors">Please review the highlighted fields and try again.</div>
+{% endif %}

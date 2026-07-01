@@ -10,8 +10,8 @@
 >
   <div class="video-frame playlist-video-frame">
     {% if video.static_video_path %}
-      <video controls preload="metadata" loading="lazy" {% if video.poster_static_path %}poster="{% static video.poster_static_path %}"{% else %}poster="{% static 'core/img/logo.jpeg' %}"{% endif %}>
-        <source src="{% static video.static_video_path %}" type="video/mp4">
+      <video class="lazy-video" controls preload="none" {% if video.poster_static_path %}poster="{% static video.poster_static_path %}"{% else %}poster="{% static 'core/img/logo.jpeg' %}"{% endif %}>
+        <source data-src="{% static video.static_video_path %}" type="video/mp4">
         Your browser does not support this video.
       </video>
     {% else %}

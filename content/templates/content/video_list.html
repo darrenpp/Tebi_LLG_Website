@@ -7,8 +7,8 @@
 <section class="section youtube-layout">
   <div class="youtube-main">
     <div class="youtube-player-shell">
-      <video controls preload="metadata" poster="{% if homepage_video and homepage_video.poster_static_path %}{% static homepage_video.poster_static_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer-poster.jpg' %}{% endif %}">
-        <source src="{% if homepage_video and homepage_video.static_video_path %}{% static homepage_video.static_video_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer.mp4' %}{% endif %}" type="video/mp4">
+      <video class="lazy-video" controls preload="none" poster="{% if homepage_video and homepage_video.poster_static_path %}{% static homepage_video.poster_static_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer-poster.jpg' %}{% endif %}">
+        <source data-src="{% if homepage_video and homepage_video.static_video_path %}{% static homepage_video.static_video_path %}{% else %}{% static 'core/video/tebi-llg-homepage-trailer.mp4' %}{% endif %}" type="video/mp4">
         Your browser does not support this video.
       </video>
     </div>
@@ -137,7 +137,7 @@
 
 <section class="section card-grid three campaign-video-grid">
   <article class="campaign-video-card">
-    <img src="{% static 'core/video/tebi-llg-peace-unity.gif' %}" alt="Tebi LLG peace and unity campaign clip">
+    <img src="{% static 'core/video/tebi-llg-peace-unity.gif' %}" alt="Tebi LLG peace and unity campaign clip" loading="lazy" decoding="async">
     <div>
       <p class="eyebrow">Peace and Unity</p>
       <h2>19 Wards. One Tebi LLG.</h2>
@@ -151,7 +151,7 @@
     </div>
   </article>
   <article class="campaign-video-card">
-    <img src="{% static 'core/video/tebi-llg-youth-future.gif' %}" alt="Tebi LLG youth future campaign clip">
+    <img src="{% static 'core/video/tebi-llg-youth-future.gif' %}" alt="Tebi LLG youth future campaign clip" loading="lazy" decoding="async">
     <div>
       <p class="eyebrow">Youth Development</p>
       <h2>Youths of Tebi, Lead the Future.</h2>
@@ -165,7 +165,7 @@
     </div>
   </article>
   <article class="campaign-video-card">
-    <img src="{% static 'core/video/tebi-llg-foundation-partnership.gif' %}" alt="Tebi LLG foundation partnership campaign clip">
+    <img src="{% static 'core/video/tebi-llg-foundation-partnership.gif' %}" alt="Tebi LLG foundation partnership campaign clip" loading="lazy" decoding="async">
     <div>
       <p class="eyebrow">Partnership</p>
       <h2>Tebi LLG and Foundation Partnership.</h2>

@@ -1,11 +1,17 @@
-﻿from django.core.cache import cache
+from django.conf import settings
+from django.core.cache import cache
 
 
 def client_ip(request):
+    remote_addr = request.META.get('REMOTE_ADDR', 'unknown')
+    trusted_proxies = set(getattr(settings, 'TRUSTED_PROXY_IPS', []))
     forwarded = request.META.get('HTTP_X_FORWARDED_FOR', '')
-    if forwarded:
+    if forwarded and remote_addr in trusted_proxies:
         return forwarded.split(',')[0].strip()
-    return request.META.get('REMOTE_ADDR', 'unknown')
+    real_ip = request.META.get('HTTP_X_REAL_IP', '')
+    if real_ip and remote_addr in trusted_proxies:
+        return real_ip.strip()
+    return remote_addr
 
 
 def rate_limit(request, scope, limit=10, window=60):

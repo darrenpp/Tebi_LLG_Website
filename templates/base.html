@@ -6,17 +6,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="{% block meta_description %}Tebi Community Youth Development Foundation Inc platform for youth empowerment, community development, peace awareness, videos, documents, forum, and AI helpdesk.{% endblock %}">
   <meta name="keywords" content="{% block meta_keywords %}Tebi Community Youth Development Foundation Inc, Tebi LLG, Hela Province, youth development, peace awareness, community cleanup, PNG{% endblock %}">
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta name="theme-color" content="#063f2d">
   <meta property="og:title" content="{% block og_title %}Tebi Community Youth Development Foundation Inc{% endblock %}">
   <meta property="og:description" content="{% block og_description %}Empower Youth, Build Community, inspire.{% endblock %}">
+  <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'core/img/logo.jpeg' %}">
+  <meta name="twitter:card" content="summary_large_image">
   <title>{% block title %}Tebi Community Youth Development Foundation Inc{% endblock %}</title>
+  <link rel="icon" href="{% static 'core/img/logo.jpeg' %}">
   <link rel="stylesheet" href="{% static 'core/css/site.css' %}">
   {% if GOOGLE_ANALYTICS_ID %}<script async src="https://www.googletagmanager.com/gtag/js?id={{ GOOGLE_ANALYTICS_ID }}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ GOOGLE_ANALYTICS_ID }}');</script>{% endif %}
 </head>
 <body>
 <header class="site-header">
   <a class="brand foundation-brand" href="{% url 'core:home' %}" aria-label="Tebi Community Youth Development Foundation Inc home"><img class="brand-logo" src="{% static 'core/img/logo.jpeg' %}" alt="Tebi Community Youth Development Foundation Inc logo"><span><strong>Tebi Community Youth Development Foundation Inc</strong><small>Empower Youth, Build Community, inspire</small></span></a>
-  <button class="nav-toggle" type="button" data-nav-toggle aria-label="Open navigation">Menu</button>
-  <nav class="site-nav" data-site-nav>
+  <button class="nav-toggle" type="button" data-nav-toggle aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false">Menu</button>
+  <nav class="site-nav" id="site-navigation" data-site-nav aria-label="Primary navigation">
     <a href="{% url 'core:about' %}">About</a>
     <details class="nav-group">
       <summary>Explore</summary>

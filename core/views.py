@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from content.models import ApprovalStatus, Document, Event, FAQ, GalleryItem, HeroSlide, NewsPost, Program, Video
+from core.ratelimit import rate_limit
 from forum.models import Topic
 
 DEFAULT_SLIDES = [
@@ -203,6 +204,13 @@ def about(request):
 def contact(request):
     faqs = FAQ.objects.filter(is_active=True).order_by('sort_order')[:8]
     if request.method == 'POST':
+        allowed, _ = rate_limit(request, 'contact', limit=5, window=900)
+        if not allowed:
+            messages.error(request, 'Too many contact messages. Please wait a few minutes and try again.')
+            return redirect('core:contact')
+        if request.POST.get('website', '').strip():
+            messages.success(request, 'Thank you. Your message has been received by the Tebi LLG website team.')
+            return redirect('core:contact')
         name = request.POST.get('name', '').strip(); email = request.POST.get('email', '').strip(); message = request.POST.get('message', '').strip()
         if name and email and message:
             send_mail(f'Tebi LLG website message from {name}', f'From: {name} <{email}>\n\n{message}', settings.DEFAULT_FROM_EMAIL, [settings.CONTACT_EMAIL], fail_silently=True)

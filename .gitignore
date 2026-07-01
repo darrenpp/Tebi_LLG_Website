@@ -2,9 +2,13 @@
 __pycache__/
 *.py[cod]
 *$py.class
+.DS_Store
+Thumbs.db
 
 db.sqlite3
+*.sqlite3
 staticfiles/
+media/
 media/uploads/
 
 .env
@@ -12,3 +16,4 @@ media/uploads/
 !.env.example
 
 broken-env-backups/
+*.zip

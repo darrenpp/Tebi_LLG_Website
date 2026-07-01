@@ -5,9 +5,10 @@
 <section class="section two-column align-start">
   <form method="post" class="panel-form">
     {% csrf_token %}
-    <label>Name<input name="name" required></label>
-    <label>Email<input type="email" name="email" required></label>
-    <label>Message<textarea name="message" rows="7" required></textarea></label>
+    <label class="honeypot">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+    <div class="form-field"><label for="contact-name">Name<span class="required-marker" aria-hidden="true">*</span></label><input id="contact-name" name="name" autocomplete="name" required></div>
+    <div class="form-field"><label for="contact-email">Email<span class="required-marker" aria-hidden="true">*</span></label><input id="contact-email" type="email" name="email" autocomplete="email" required></div>
+    <div class="form-field"><label for="contact-message">Message<span class="required-marker" aria-hidden="true">*</span></label><textarea id="contact-message" name="message" rows="7" required></textarea></div>
     <button class="button primary" type="submit">Send message</button>
   </form>
   <aside class="contact-official-card">

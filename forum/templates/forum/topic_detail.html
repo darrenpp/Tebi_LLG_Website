@@ -1,6 +1,28 @@
-﻿{% extends 'base.html' %}
+{% extends 'base.html' %}
 {% block title %}{{ topic.title }} - Forum{% endblock %}
 {% block content %}
-<section class="article-hero"><p class="eyebrow">Forum - {{ topic.category|default:'General' }}</p><h1>{{ topic.title }}</h1><p>Posted by {{ topic.author.username }}. Status: {{ topic.status }}.</p></section><section class="section readable forum-thread"><article class="thread-post">{{ topic.body|linebreaks }}</article><h2>Replies</h2>{% for reply in replies %}<article class="thread-reply"><strong>{{ reply.author.username }}</strong><p>{{ reply.body|linebreaks }}</p></article>{% empty %}<p>No approved replies yet.</p>{% endfor %}{% if user.is_authenticated %}<form class="panel-form" method="post" action="{% url 'forum:add_reply' topic.pk topic.slug %}">{% csrf_token %}{{ form.as_p }}<button class="button primary" type="submit">Submit reply</button></form>{% else %}<p><a href="{% url 'login' %}">Login</a> to reply.</p>{% endif %}</section>
+<section class="article-hero">
+  <p class="eyebrow">Forum - {{ topic.category|default:'General' }}</p>
+  <h1>{{ topic.title }}</h1>
+  <p>Posted by {{ topic.author.username }}. Status: {{ topic.status }}.</p>
+</section>
+<section class="section readable forum-thread">
+  <article class="thread-post">{{ topic.body|linebreaks }}</article>
+  <h2>Replies</h2>
+  {% for reply in replies %}
+    <article class="thread-reply"><strong>{{ reply.author.username }}</strong><p>{{ reply.body|linebreaks }}</p></article>
+  {% empty %}
+    <p>No approved replies yet.</p>
+  {% endfor %}
+  {% if user.is_authenticated %}
+    <form class="panel-form" method="post" action="{% url 'forum:add_reply' topic.pk topic.slug %}">
+      {% csrf_token %}
+      {% include 'partials/form_errors.html' %}
+      {% include 'partials/form_fields.html' %}
+      <button class="button primary" type="submit">Submit reply</button>
+    </form>
+  {% else %}
+    <p><a href="{% url 'login' %}">Login</a> to reply.</p>
+  {% endif %}
+</section>
 {% endblock %}
-

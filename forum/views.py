@@ -2,6 +2,7 @@
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from core.ratelimit import rate_limit
 from .forms import ReplyForm, TopicForm
 from .models import Category, Reply, Topic
 
@@ -27,6 +28,10 @@ def topic_detail(request, pk, slug):
 @login_required
 def create_topic(request):
     if request.method == 'POST':
+        allowed, _ = rate_limit(request, 'forum_topic', limit=5, window=900)
+        if not allowed:
+            messages.error(request, 'Too many new topics. Please wait a few minutes and try again.')
+            return render(request, 'forum/topic_form.html', {'form': TopicForm()})
         form = TopicForm(request.POST)
         if form.is_valid():
             topic = form.save(commit=False); topic.author = request.user
@@ -40,6 +45,10 @@ def add_reply(request, pk, slug):
     topic = get_object_or_404(visible_topics_for(request.user), pk=pk, slug=slug)
     if topic.status == Topic.Status.CLOSED:
         messages.error(request, 'This topic is closed.'); return redirect(topic.get_absolute_url())
+    allowed, _ = rate_limit(request, 'forum_reply', limit=10, window=900)
+    if not allowed:
+        messages.error(request, 'Too many replies. Please wait a few minutes and try again.')
+        return redirect(topic.get_absolute_url())
     form = ReplyForm(request.POST)
     if form.is_valid():
         reply = form.save(commit=False); reply.topic = topic; reply.author = request.user

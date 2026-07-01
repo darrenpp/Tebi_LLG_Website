@@ -6,8 +6,9 @@
   <form class="panel-form" method="post">
     {% csrf_token %}
     {% include 'partials/form_errors.html' %}
-    {{ form.as_p }}
+    {% include 'partials/form_fields.html' %}
     <button class="button primary" type="submit">Create account</button>
+    <p class="form-footnote">Required fields are marked with an asterisk.</p>
   </form>
   <aside class="faq-panel">
     <h2>Ward grouping</h2>
