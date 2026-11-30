@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}System Admin Sign In - Tebi LLG{% endblock %}
+{% block meta_description %}System administrator sign in for the Tebi LLG analytics and reporting dashboard.{% endblock %}
+
+{% block content %}
+<section class="page-hero system-admin-login-hero">
+  <p class="eyebrow">System administration</p>
+  <h1>System Admin Sign In</h1>
+  <p>Secure access for superusers managing census analytics, reports, exports, and migration analysis.</p>
+</section>
+
+<section class="section system-admin-login-section">
+  <form class="panel-form system-admin-login-form" method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% include 'partials/form_errors.html' %}
+    {% include 'partials/form_fields.html' %}
+    <button class="button primary" type="submit">Sign in to dashboard</button>
+    <p class="form-footnote">This portal is separate from public member signup and is restricted to superusers only.</p>
+  </form>
+  <aside class="faq-panel system-admin-login-note">
+    <h2>Restricted portal</h2>
+    <p>Use this sign in only for system administration, census reporting, analytics exports, and the realtime admin assistant.</p>
+    <p>Public members should continue using the normal member login and signup pages.</p>
+  </aside>
+</section>
+{% endblock %}

@@ -56,7 +56,42 @@
   <a href="{% url 'content:program_list' %}"><strong>Programs</strong><span>Peace, law and order, development, tourism.</span></a>
   <a href="{% url 'content:gallery' %}"><strong>Gallery</strong><span>Photos and videos with field captions.</span></a>
   <a href="{% url 'content:document_list' %}"><strong>Documents</strong><span>Constitution and public notices.</span></a>
+  <a href="{% url 'core:fundraising' %}"><strong>GoFundMe</strong><span>Support youth development and community projects.</span></a>
   <a href="{% url 'core:contact' %}"><strong>Volunteer</strong><span>Contact the Foundation team.</span></a>
+</section>
+
+<section id="direct-donation" class="section home-donation-section two-column align-start">
+  <div class="home-donation-copy">
+    <p class="eyebrow">Direct donation</p>
+    <h2>Donate directly into the Foundation trust account.</h2>
+    <p>This direct donation channel is separate from GoFundMe and is intended for people, partners, and local supporters who prefer to contribute through a normal bank transfer.</p>
+    <p>Trust account details are managed through Django admin and should only be published after the Foundation confirms the official account information.</p>
+    <div class="button-row">
+      <a class="button primary" href="#direct-donation-details">View trust account</a>
+      <a class="button secondary" href="{% url 'core:fundraising' %}">GoFundMe option</a>
+    </div>
+  </div>
+  <aside id="direct-donation-details" class="trust-account-panel" aria-label="Foundation trust account donation details">
+    <p class="eyebrow">Trust account</p>
+    {% if donation_account and donation_account.has_bank_details %}
+      <h3>{{ donation_account.title }}</h3>
+      <dl class="trust-account-list">
+        <div><dt>Account name</dt><dd>{{ donation_account.account_name }}</dd></div>
+        <div><dt>Bank</dt><dd>{{ donation_account.bank_name }}</dd></div>
+        {% if donation_account.branch_name %}<div><dt>Branch</dt><dd>{{ donation_account.branch_name }}</dd></div>{% endif %}
+        <div><dt>Account number</dt><dd>{{ donation_account.account_number }}</dd></div>
+        {% if donation_account.branch_or_bsb_code %}<div><dt>Branch / BSB code</dt><dd>{{ donation_account.branch_or_bsb_code }}</dd></div>{% endif %}
+        {% if donation_account.swift_code %}<div><dt>SWIFT code</dt><dd>{{ donation_account.swift_code }}</dd></div>{% endif %}
+      </dl>
+      {% if donation_account.payment_reference_hint %}<p class="trust-reference"><strong>Payment reference:</strong> {{ donation_account.payment_reference_hint }}</p>{% endif %}
+      {% if donation_account.instructions %}<p>{{ donation_account.instructions }}</p>{% endif %}
+      {% if donation_account.confirmation_document %}<a class="button secondary" href="{{ donation_account.confirmation_document.url }}" target="_blank" rel="noopener">Open account document</a>{% endif %}
+    {% else %}
+      <h3>Trust account details coming soon</h3>
+      <p class="trust-account-pending">The direct donation section is ready. Add and activate the official trust account in Django admin before publishing bank details to the public.</p>
+      <a class="button secondary" href="{% url 'core:contact' %}">Contact the Foundation</a>
+    {% endif %}
+  </aside>
 </section>
 
 <section id="overview" class="section home-overview">

@@ -155,6 +155,27 @@ class Document(TimeStampedModel):
     @property
     def file_url(self): return self.file.url if self.file else self.static_file_path
 
+class DonationAccount(TimeStampedModel):
+    title = models.CharField(max_length=160, default='Foundation trust account')
+    account_name = models.CharField(max_length=180, blank=True)
+    bank_name = models.CharField(max_length=160, blank=True)
+    branch_name = models.CharField(max_length=160, blank=True)
+    account_number = models.CharField(max_length=80, blank=True)
+    branch_or_bsb_code = models.CharField(max_length=80, blank=True, verbose_name='Branch / BSB code')
+    swift_code = models.CharField(max_length=80, blank=True, verbose_name='SWIFT code')
+    payment_reference_hint = models.CharField(max_length=180, blank=True, default='Use your full name and ward as the payment reference.')
+    instructions = models.TextField(blank=True)
+    confirmation_document = models.FileField(upload_to='donations/trust_accounts/', blank=True, help_text='Optional bank letter, trust account confirmation, or donation instruction document.')
+    sort_order = models.PositiveIntegerField(default=0)
+    show_on_homepage = models.BooleanField(default=True)
+    is_active = models.BooleanField(default=False)
+    class Meta:
+        ordering = ['sort_order', 'title']
+    def __str__(self): return self.title
+    @property
+    def has_bank_details(self):
+        return bool(self.account_name and self.bank_name and self.account_number)
+
 class Event(TimeStampedModel):
     title = models.CharField(max_length=180)
     start_date = models.DateField()

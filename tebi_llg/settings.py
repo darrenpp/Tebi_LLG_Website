@@ -25,6 +25,9 @@ def env_list(name, default=''):
 
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or os.getenv('SECRET_KEY') or 'unsafe-local-development-key'
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+DJANGO_LAN_MODE = env_bool('DJANGO_LAN_MODE', DEBUG)
+if DEBUG and DJANGO_LAN_MODE and '*' not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append('*')
 render_hostname = os.getenv('RENDER_EXTERNAL_HOSTNAME')
 if render_hostname and render_hostname not in ALLOWED_HOSTS:
     ALLOWED_HOSTS.append(render_hostname)
@@ -110,6 +113,7 @@ LOGIN_URL = 'login'
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
 OPENAI_MODEL = os.getenv('OPENAI_MODEL', 'gpt-5.5')
 GOOGLE_ANALYTICS_ID = os.getenv('GOOGLE_ANALYTICS_ID', '')
+GOFUNDME_URL = os.getenv('GOFUNDME_URL', '')
 CONTACT_EMAIL = os.getenv('CONTACT_EMAIL', os.getenv('DEFAULT_FROM_EMAIL', 'noreply@tebillg.org'))
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'Tebi LLG <noreply@tebillg.org>')
 EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend' if DEBUG else 'django.core.mail.backends.smtp.EmailBackend')
@@ -118,6 +122,9 @@ EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = env_bool('EMAIL_USE_TLS', True)
+
+ANDROID_SYNC_TOKEN = os.getenv('ANDROID_SYNC_TOKEN', '')
+ANDROID_SYNC_PAGE_SIZE = int(os.getenv('ANDROID_SYNC_PAGE_SIZE', '500'))
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = env_bool('DJANGO_SECURE_SSL_REDIRECT', not DEBUG)

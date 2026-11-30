@@ -8,6 +8,7 @@
   <meta name="keywords" content="{% block meta_keywords %}Tebi Community Youth Development Foundation Inc, Tebi LLG, Hela Province, youth development, peace awareness, community cleanup, PNG{% endblock %}">
   <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
   <meta name="theme-color" content="#063f2d">
+  <link rel="manifest" href="{% static 'core/site.webmanifest' %}">
   <meta property="og:title" content="{% block og_title %}Tebi Community Youth Development Foundation Inc{% endblock %}">
   <meta property="og:description" content="{% block og_description %}Empower Youth, Build Community, inspire.{% endblock %}">
   <meta property="og:type" content="{% block og_type %}website{% endblock %}">
@@ -19,7 +20,13 @@
   <link rel="stylesheet" href="{% static 'core/css/site.css' %}">
   {% if GOOGLE_ANALYTICS_ID %}<script async src="https://www.googletagmanager.com/gtag/js?id={{ GOOGLE_ANALYTICS_ID }}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{{ GOOGLE_ANALYTICS_ID }}');</script>{% endif %}
 </head>
-<body>
+<body id="page-top" data-service-worker-url="{% url 'core:service_worker' %}" data-platform-health-url="{% url 'core:healthz' %}">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<div class="connectivity-banner" data-connectivity-banner role="status" aria-live="polite">
+  <strong data-connectivity-title>Checking platform mode</strong>
+  <span data-connectivity-detail>Testing local platform availability.</span>
+  <button type="button" data-connectivity-sync hidden>Sync queued data</button>
+</div>
 <header class="site-header">
   <a class="brand foundation-brand" href="{% url 'core:home' %}" aria-label="Tebi Community Youth Development Foundation Inc home"><img class="brand-logo" src="{% static 'core/img/logo.jpeg' %}" alt="Tebi Community Youth Development Foundation Inc logo"><span><strong>Tebi Community Youth Development Foundation Inc</strong><small>Empower Youth, Build Community, inspire</small></span></a>
   <button class="nav-toggle" type="button" data-nav-toggle aria-label="Open navigation" aria-controls="site-navigation" aria-expanded="false">Menu</button>
@@ -41,6 +48,7 @@
       <div>
         <a href="{% url 'content:news_list' %}">News</a>
         <a href="{% url 'forum:topic_list' %}">Forum</a>
+        <a href="{% url 'core:fundraising' %}">GoFundMe</a>
         <a href="{% url 'core:contact' %}">Contact</a>
       </div>
     </details>
@@ -60,6 +68,7 @@
         <a href="https://wa.me/67572579632" target="_blank" rel="noopener">WhatsApp</a>
         <a href="mailto:tebiyouthfoundationinc@gmail.com">Email</a>
         <a href="tel:+67572579632">Call President</a>
+        <a href="{% url 'core:fundraising' %}">Donate</a>
       </div>
     </details>
     <a class="nav-pill" href="{% url 'helpdesk:helpdesk' %}">AI Helpdesk</a>
@@ -68,9 +77,37 @@
   </nav>
 </header>
 {% if messages %}<section class="messages" aria-live="polite">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}</section>{% endif %}
-<main>{% block content %}{% endblock %}</main>
-<footer class="site-footer"><div><strong>Tebi Community Youth Development Foundation Inc</strong><p>Empower Youth, Build Community, inspire. Located in Tari-Pori District, Hela Province, Papua New Guinea.</p><p class="footer-contact">Hipson Homai Aiyopa: <a href="tel:+67572579632">+675 7257 9632</a> | Secretary Sebastian Lema: <a href="tel:+67570685927">+675 7068 5927</a><br>Email: <a href="mailto:tebiyouthfoundationinc@gmail.com">tebiyouthfoundationinc@gmail.com</a></p><div class="social-shortcuts" aria-label="Social and contact shortcuts"><a href="https://wa.me/67572579632" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:tebiyouthfoundationinc@gmail.com">Email</a><a href="tel:+67572579632">Call</a></div></div><div class="footer-links"><a href="{% url 'core:contact' %}">Contact</a><a href="{% url 'content:gallery' %}">Gallery</a><a href="{% url 'content:document_list' %}">Documents</a><a href="{% url 'helpdesk:helpdesk' %}">AI Helpdesk</a><a href="{% url 'core:privacy' %}">Privacy</a><a href="{% url 'core:terms' %}">Terms</a></div></footer>
-<script src="{% static 'core/js/site.js' %}" defer></script>
+<main id="main-content" tabindex="-1">{% block content %}{% endblock %}</main>
+<nav class="page-anchor-rail" aria-label="Page anchors">
+  <a href="#page-top" aria-label="Go to top of page">Top</a>
+  <a href="#page-bottom" aria-label="Go to bottom of page">Bottom</a>
+</nav>
+<section class="floating-helpdesk" data-floating-chat aria-label="Floating AI Helpdesk">
+  <button class="floating-helpdesk-toggle" type="button" data-floating-chat-toggle data-floating-chat-drag-handle aria-controls="floating-helpdesk-panel" aria-expanded="false">
+    <span>AI</span>
+    <strong>Helpdesk</strong>
+  </button>
+  <div class="floating-helpdesk-panel" id="floating-helpdesk-panel" data-floating-chat-panel hidden>
+    <div class="floating-helpdesk-head" data-floating-chat-drag-handle>
+      <div>
+        <p class="eyebrow">AI Helpdesk</p>
+        <h2>Ask Tebi LLG</h2>
+      </div>
+      <button type="button" data-floating-chat-close aria-label="Close AI Helpdesk">Close</button>
+    </div>
+    <div class="chat-panel floating-chat-panel" data-chat-panel data-endpoint="{% url 'helpdesk:chat_api' %}">
+      <p class="helpdesk-notice">AI answers are for general website guidance. Confirm official decisions and urgent matters with the Foundation contact team.</p>
+      <div class="chat-log" data-chat-log><div class="bot-bubble">Hello. Ask me about programs, documents, membership, videos, or youth development.</div></div>
+      <form class="chat-form" data-chat-form>
+        {% csrf_token %}
+        <input data-chat-input placeholder="Type your question..." aria-label="Ask the AI Helpdesk">
+        <button class="button primary" type="submit">Ask</button>
+      </form>
+    </div>
+  </div>
+</section>
+<footer id="page-bottom" class="site-footer"><div><strong>Tebi Community Youth Development Foundation Inc</strong><p>Empower Youth, Build Community, inspire. Located in Tari-Pori District, Hela Province, Papua New Guinea.</p><p class="footer-contact">Hipson Homai Aiyopa: <a href="tel:+67572579632">+675 7257 9632</a> | Secretary Sebastian Lema: <a href="tel:+67570685927">+675 7068 5927</a><br>Email: <a href="mailto:tebiyouthfoundationinc@gmail.com">tebiyouthfoundationinc@gmail.com</a></p><div class="social-shortcuts" aria-label="Social and contact shortcuts"><a href="https://wa.me/67572579632" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:tebiyouthfoundationinc@gmail.com">Email</a><a href="tel:+67572579632">Call</a></div></div><div class="footer-links"><a href="{% url 'core:fundraising' %}">GoFundMe</a><a href="{% url 'core:contact' %}">Contact</a><a href="{% url 'content:gallery' %}">Gallery</a><a href="{% url 'content:document_list' %}">Documents</a><a href="{% url 'helpdesk:helpdesk' %}">AI Helpdesk</a><a href="{% url 'core:privacy' %}">Privacy</a><a href="{% url 'core:terms' %}">Terms</a><a href="#page-top">Back to top</a></div></footer>
+<script src="{% static 'core/js/site.js' %}?v=20260719offline" defer></script>
 </body>
 </html>
 

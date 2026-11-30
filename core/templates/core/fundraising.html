@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}GoFundMe Support - Tebi Community Youth Development Foundation Inc{% endblock %}
+{% block meta_description %}Support Tebi Community Youth Development Foundation Inc through GoFundMe and direct Foundation contact channels for youth development, education, sport, peace, agriculture, SME, and community service projects.{% endblock %}
+{% block og_title %}Support Tebi Community Youth Development Foundation Inc{% endblock %}
+{% block og_description %}Fund youth development, education, sport, peace, agriculture, SME, and community service projects across Tebi LLG.{% endblock %}
+
+{% block content %}
+{% include 'partials/page_hero.html' with eyebrow='GoFundMe support' title='Fund Tebi youth development' subtitle='Support practical programs for youth leadership, education, sport, agriculture, enterprise, peace, and community service across Tebi LLG.' %}
+
+<section class="section two-column align-start fundraising-lead-section">
+  <div>
+    <p class="eyebrow">Community-backed action</p>
+    <h2>Every contribution should move a real ward activity forward.</h2>
+    <p>The Foundation uses public fundraising to support the objects set out in its constitution: youth opportunity, peace, agriculture, SME development, sport, education, partnerships, tourism, and environmental sustainability.</p>
+    <p>Donor support can help turn community plans into visible work: training, sport equipment, awareness events, cleanup days, school support, youth enterprise preparation, and documented field activity.</p>
+    <div class="button-row">
+      {% if gofundme_url %}
+        <a class="button primary" href="{{ gofundme_url }}" target="_blank" rel="noopener">Donate on GoFundMe</a>
+      {% else %}
+        <a class="button primary" href="{% url 'core:contact' %}">Contact the Foundation</a>
+      {% endif %}
+      <a class="button secondary" href="{% url 'core:about' %}">Read governance</a>
+    </div>
+  </div>
+  <aside class="fundraising-donation-panel" aria-label="GoFundMe campaign status">
+    <img class="fundraising-photo" src="{% static 'core/img/tebi-youth-future.jpeg' %}" alt="Tebi youth development community image">
+    <div>
+      <p class="eyebrow">Donation channel</p>
+      <h2>GoFundMe campaign</h2>
+      {% if gofundme_url %}
+        <p>The official GoFundMe campaign is ready. Donations open in a new browser tab and should be made only through the linked campaign page.</p>
+        <a class="button primary" href="{{ gofundme_url }}" target="_blank" rel="noopener">Open GoFundMe</a>
+      {% else %}
+        <p class="fundraising-fallback">GoFundMe link coming soon. Until the campaign URL is published, use the contact details below to speak with the Foundation team.</p>
+        <a class="button secondary" href="mailto:tebiyouthfoundationinc@gmail.com">Email the team</a>
+      {% endif %}
+    </div>
+  </aside>
+</section>
+
+<section class="section surface-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Funding priorities</p>
+      <h2>What donations can support</h2>
+    </div>
+    <span>Priorities are aligned with the Foundation constitution and public benefit purpose.</span>
+  </div>
+  <div class="card-grid four fundraising-priority-grid">
+    {% for priority in fundraising_priorities %}
+      <article class="program-card fundraising-priority-card">
+        <span>{{ forloop.counter|stringformat:"02d" }}</span>
+        <h3>{{ priority.title }}</h3>
+        <p>{{ priority.summary }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section two-column align-start fundraising-accountability-section">
+  <div>
+    <p class="eyebrow">Transparency</p>
+    <h2>Fundraising must be recorded, receipted, and reported.</h2>
+    <p>The Foundation constitution requires income and property to be applied solely toward the Association objects. Donor support should be handled through responsible records, committee oversight, and public activity reporting where appropriate.</p>
+    <ul class="check-list fundraising-accountability-list">
+      {% for item in fundraising_accountability %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  <div>
+    <div class="section-heading compact-heading">
+      <div>
+        <p class="eyebrow">Contact team</p>
+        <h2>Confirm before sending support</h2>
+      </div>
+    </div>
+    <div class="contact-card-list fundraising-contact-grid">
+      {% for contact in home_contacts %}
+        <article class="contact-mini-card">
+          <strong>{{ contact.name }}</strong>
+          <span>{{ contact.role }}</span>
+          {% if contact.phone %}<a href="tel:{{ contact.phone }}">{{ contact.phone }}</a>{% endif %}
+        </article>
+      {% endfor %}
+      <article class="contact-mini-card">
+        <strong>Foundation email</strong>
+        <span>General fundraising and support enquiries</span>
+        <a href="mailto:tebiyouthfoundationinc@gmail.com">tebiyouthfoundationinc@gmail.com</a>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

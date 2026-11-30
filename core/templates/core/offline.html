@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Offline Mode - Tebi LLG{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <p class="eyebrow">Offline mode</p>
+  <h1>LAN or internet connection unavailable</h1>
+  <p>The platform shell is still available from this device. Reconnect to the Tebi LAN server or the internet and the platform will resume normal operation.</p>
+</section>
+
+<section class="section readable">
+  <h2>What still works</h2>
+  <p>Cached public pages and assets may remain available on this device. Android census collection should continue saving locally and sync when the LAN or online server is reachable.</p>
+  <h2>What to check</h2>
+  <p>Confirm the Tebi LLG server is running, the phone or computer is on the same Wi-Fi/hotspot, and the server URL is reachable from the device browser.</p>
+  <p><a class="button primary" href="{% url 'core:home' %}">Try the platform again</a></p>
+</section>
+{% endblock %}

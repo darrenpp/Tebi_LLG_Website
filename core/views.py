@@ -1,11 +1,13 @@
 ﻿from django.conf import settings
 from django.contrib import messages
 from django.core.mail import send_mail
+from django.db import connection
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
-from content.models import ApprovalStatus, Document, Event, FAQ, GalleryItem, HeroSlide, NewsPost, Program, Video
+from django.views.decorators.cache import never_cache
+from content.models import ApprovalStatus, Document, DonationAccount, Event, FAQ, GalleryItem, HeroSlide, NewsPost, Program, Video
 from core.ratelimit import rate_limit
 from forum.models import Topic
 
@@ -168,10 +170,34 @@ HOME_CONTACTS = [
     {'name': 'Sebastian Lema', 'role': 'Foundation Secretary', 'phone': '+675 7068 5927'},
     {'name': 'Kemsy Matiabe', 'role': 'Public Officer', 'phone': ''},
 ]
+FUNDRAISING_PRIORITIES = [
+    {
+        'title': 'Education and personal growth',
+        'summary': 'Support school fee assistance, literacy, mentoring, vocational training, IT skills, and youth leadership activities.',
+    },
+    {
+        'title': 'Sport and youth mobilization',
+        'summary': 'Equip ward youth groups for rugby league, volleyball, soccer, athletics, safe gatherings, and positive community participation.',
+    },
+    {
+        'title': 'Agriculture and SME pathways',
+        'summary': 'Back youth-led agriculture, livestock, fisheries, start-up kits, financial literacy, and small enterprise training.',
+    },
+    {
+        'title': 'Peace and community service',
+        'summary': 'Help fund reconciliation, cleanup action, awareness, environmental care, and ward-level service projects.',
+    },
+]
+FUNDRAISING_ACCOUNTABILITY = [
+    'Donations and grants are applied only to Foundation objects and youth benefit.',
+    'Project spending is recorded with receipts and committee oversight.',
+    'Donor-funded activities can be reported through updates, documents, photos, videos, and annual financial records.',
+]
 
 def home(request):
     today = timezone.localdate()
     homepage_video = Video.objects.filter(is_active=True, approval_status=ApprovalStatus.PUBLISHED, is_homepage_featured=True).order_by('sort_order', '-published_at').first()
+    donation_account = DonationAccount.objects.filter(is_active=True, show_on_homepage=True).order_by('sort_order', 'title').first()
     return render(request, 'core/home.html', {
         'slides': list(HeroSlide.objects.filter(is_active=True).order_by('sort_order')[:6]),
         'default_slides': DEFAULT_SLIDES,
@@ -186,6 +212,7 @@ def home(request):
         'topics': Topic.objects.filter(status=Topic.Status.APPROVED).select_related('author', 'category').order_by('-updated_at')[:4],
         'homepage_video': homepage_video,
         'home_contacts': HOME_CONTACTS,
+        'donation_account': donation_account,
     })
 
 def about(request):
@@ -199,6 +226,14 @@ def about(request):
         'constitution_governance': CONSTITUTION_GOVERNANCE,
         'constitution_signatories': CONSTITUTION_SIGNATORIES,
         'constitution_witness': CONSTITUTION_WITNESS,
+    })
+
+def fundraising(request):
+    return render(request, 'core/fundraising.html', {
+        'gofundme_url': getattr(settings, 'GOFUNDME_URL', '').strip(),
+        'fundraising_priorities': FUNDRAISING_PRIORITIES,
+        'fundraising_accountability': FUNDRAISING_ACCOUNTABILITY,
+        'home_contacts': HOME_CONTACTS,
     })
 
 def contact(request):
@@ -222,10 +257,36 @@ def contact(request):
 
 def privacy(request): return render(request, 'core/privacy.html')
 def terms(request): return render(request, 'core/terms.html')
-def healthz(request): return JsonResponse({'status': 'ok', 'service': 'tebi-llg', 'time': timezone.now().isoformat()})
+
+def offline(request): return render(request, 'core/offline.html')
+
+def healthz(request):
+    payload = {
+        'status': 'ok',
+        'service': 'tebi-llg',
+        'mode': 'lan_or_online',
+        'database': 'available',
+        'time': timezone.now().isoformat(),
+    }
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute('SELECT 1')
+            cursor.fetchone()
+    except Exception:
+        payload['status'] = 'degraded'
+        payload['database'] = 'unavailable'
+        return JsonResponse(payload, status=503)
+    return JsonResponse(payload)
+
+@never_cache
+def service_worker(request):
+    response = render(request, 'core/service-worker.js', content_type='application/javascript')
+    response['Service-Worker-Allowed'] = '/'
+    return response
+
 def robots_txt(request): return HttpResponse("User-agent: *\nAllow: /\nSitemap: {scheme}://{host}/sitemap.xml\n".format(scheme=request.scheme, host=request.get_host()), content_type='text/plain')
 def sitemap_xml(request):
-    urls = [reverse('core:home'), reverse('core:about'), reverse('content:program_list'), reverse('content:youth_development'), reverse('content:gallery'), reverse('content:news_list'), reverse('content:video_list'), reverse('forum:topic_list'), reverse('content:document_list'), reverse('core:contact'), reverse('helpdesk:helpdesk'), reverse('core:privacy'), reverse('core:terms')]
+    urls = [reverse('core:home'), reverse('core:about'), reverse('core:fundraising'), reverse('content:program_list'), reverse('content:youth_development'), reverse('content:gallery'), reverse('content:news_list'), reverse('content:video_list'), reverse('forum:topic_list'), reverse('content:document_list'), reverse('core:contact'), reverse('helpdesk:helpdesk'), reverse('core:privacy'), reverse('core:terms')]
     base = f'{request.scheme}://{request.get_host()}'
     items = ''.join(f'<url><loc>{base}{url}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>' for url in urls)
     return HttpResponse(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{items}</urlset>', content_type='application/xml')

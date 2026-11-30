@@ -1,0 +1,1043 @@
+{% extends "base.html" %}
+
+{% block title %}System Admin Analytics{% endblock %}
+
+{% block content %}
+<style>
+  .sysadmin-shell { --admin-forest:#063f2d; --admin-green:#0f7a4b; --admin-gold:#f6b82f; --admin-blue:#2f80ed; --admin-red:#d9471f; --admin-panel:#ffffff; --admin-soft:#f5f8f6; display:grid; gap:1.25rem; }
+  .sysadmin-report-header { display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:1rem; padding:1.25rem; border:1px solid var(--line); border-radius:8px; background:linear-gradient(135deg,#ffffff 0%,#f5f8f6 62%,#e9f4ee 100%); box-shadow:var(--shadow); }
+  .sysadmin-report-header h1 { margin:.15rem 0 .2rem; color:var(--admin-forest); }
+  .sysadmin-report-header p { color:var(--muted); margin:0; max-width:68ch; }
+  .sysadmin-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
+  .sysadmin-toolbar h2 { margin:0; color:var(--admin-forest); }
+  .sysadmin-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
+  .sysadmin-actions form { margin:0; }
+  .sysadmin-filters { display:grid; grid-template-columns:repeat(4,minmax(160px,1fr)); gap:.85rem; padding:1rem; border:1px solid var(--line); border-radius:8px; background:var(--admin-panel); box-shadow:var(--shadow); }
+  .sysadmin-filters label { display:grid; gap:.3rem; font-weight:700; }
+  .sysadmin-filters select { width:100%; }
+  .sysadmin-filter-actions { display:flex; align-items:end; gap:.5rem; }
+  .kpi-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:.85rem; }
+  .kpi-card,.analytics-card,.assistant-panel,.chart-panel { padding:1rem; border:1px solid var(--line); border-radius:8px; background:var(--admin-panel); box-shadow:var(--shadow); }
+  .kpi-card { position:relative; min-height:112px; overflow:hidden; }
+  .kpi-card::before { content:""; position:absolute; inset:0 0 auto; height:4px; background:var(--kpi-accent,var(--admin-green)); }
+  .kpi-card:nth-child(2) { --kpi-accent:var(--admin-blue); }
+  .kpi-card:nth-child(3) { --kpi-accent:var(--admin-gold); }
+  .kpi-card:nth-child(4) { --kpi-accent:#00a884; }
+  .kpi-card:nth-child(5) { --kpi-accent:var(--admin-red); }
+  .kpi-card:nth-child(6) { --kpi-accent:#7b61ff; }
+  .kpi-card span { display:block; color:var(--muted); }
+  .kpi-card strong { display:block; margin-top:.35rem; font-size:1.9rem; line-height:1.05; color:var(--admin-forest); overflow-wrap:anywhere; }
+  .kpi-card small { display:block; margin-top:.5rem; color:var(--muted); }
+  .report-canvas-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(320px,.85fr); gap:1rem; }
+  .report-canvas-side { display:grid; gap:1rem; }
+  .chart-header { display:flex; align-items:start; justify-content:space-between; gap:1rem; margin-bottom:.75rem; }
+  .chart-header h2 { margin:0; color:var(--admin-forest); }
+  .chart-stat { min-width:74px; text-align:right; color:var(--muted); }
+  .chart-stat strong { display:block; color:var(--admin-forest); font-size:1.4rem; line-height:1; }
+  .chart-canvas-wrap { height:360px; border:1px solid var(--line); border-radius:8px; background:linear-gradient(180deg,#ffffff,#f8fbf9); padding:.7rem; }
+  .chart-panel.compact .chart-canvas-wrap { height:250px; }
+  .chart-panel canvas { display:block; width:100%; height:100%; }
+  .chart-legend { display:flex; flex-wrap:wrap; gap:.45rem .75rem; margin-top:.75rem; color:var(--muted); font-size:.9rem; }
+  .chart-legend span { display:inline-flex; align-items:center; gap:.35rem; }
+  .chart-legend i { display:inline-block; width:.75rem; height:.75rem; border-radius:3px; background:var(--legend-color); }
+  .ai-report-panel { display:grid; gap:1rem; padding:1rem; border:1px solid var(--line); border-radius:8px; background:#fff; box-shadow:var(--shadow); }
+  .ai-report-header { display:flex; flex-wrap:wrap; align-items:start; justify-content:space-between; gap:1rem; }
+  .ai-report-header h2 { margin:0; color:var(--admin-forest); }
+  .ai-report-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr); gap:1rem; align-items:start; }
+  .ai-report-summary { margin:0; white-space:pre-wrap; color:var(--ink); line-height:1.55; }
+  .ai-report-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+  .ai-report-meta span { display:block; color:var(--muted); font-size:.9rem; }
+  .ai-report-meta strong { display:block; color:var(--admin-forest); overflow-wrap:anywhere; }
+  .report-status-pill { display:inline-flex; align-items:center; border-radius:999px; padding:.3rem .65rem; background:#dff7f0; color:var(--admin-forest); font-weight:700; }
+  .report-status-pill.stale { background:#fff4d5; color:#684b00; }
+  .ai-report-recommendations { margin:0; padding-left:1.15rem; }
+  .ai-report-recommendations li { margin:.35rem 0; }
+  .version-history { width:100%; border-collapse:collapse; font-size:.92rem; }
+  .version-history th,.version-history td { padding:.45rem .5rem; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  .version-history th:last-child,.version-history td:last-child { text-align:right; }
+  .jupyter-panel { display:grid; gap:1rem; padding:1rem; border:1px solid var(--line); border-radius:8px; background:#fff; box-shadow:var(--shadow); }
+  .jupyter-header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:start; gap:1rem; }
+  .jupyter-header h2 { margin:0; color:var(--admin-forest); }
+  .jupyter-header p { margin:.25rem 0 0; color:var(--muted); }
+  .notebook-controls { display:grid; grid-template-columns:1.15fr minmax(160px,1fr) minmax(120px,.55fr) minmax(140px,.65fr); gap:.75rem; align-items:end; }
+  .notebook-controls label { display:grid; gap:.3rem; font-weight:700; }
+  .notebook-controls input,.notebook-controls select { width:100%; }
+  .checkbox-label { align-content:center; grid-template-columns:auto 1fr; gap:.45rem; }
+  .checkbox-label input { width:auto; }
+  .notebook-grid { display:grid; grid-template-columns:minmax(220px,.72fr) minmax(0,1.28fr); gap:1rem; align-items:stretch; }
+  .notebook-cell { border:1px solid var(--line); border-radius:8px; overflow:hidden; background:#fbfdfb; }
+  .notebook-cell-header { display:flex; justify-content:space-between; gap:.5rem; padding:.45rem .65rem; background:#edf5ef; color:var(--admin-forest); font-weight:700; }
+  .notebook-cell pre { margin:0; padding:.75rem; white-space:pre-wrap; color:#21372d; overflow:auto; }
+  .notebook-chart-wrap { height:310px; padding:.65rem; background:linear-gradient(180deg,#fff,#f7fbf8); }
+  .notebook-chart-wrap canvas { display:block; width:100%; height:100%; }
+  .notebook-output { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.75rem; align-items:start; padding:.8rem; border:1px solid var(--line); border-radius:8px; background:#f7fbf8; }
+  .notebook-output p { margin:.2rem 0 0; color:var(--muted); }
+  .main-grid { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(320px,.75fr); gap:1.25rem; align-items:start; }
+  .analytics-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+  .analytics-card h2,.assistant-panel h2 { margin:0 0 .75rem; }
+  .bar-chart { display:grid; gap:.65rem; }
+  .bar-row { display:grid; grid-template-columns:minmax(140px,.9fr) minmax(150px,1.4fr) 76px; gap:.7rem; align-items:center; }
+  .bar-label { overflow-wrap:anywhere; }
+  .bar-track { height:1rem; border-radius:999px; overflow:hidden; background:rgba(16,35,28,.14); }
+  .bar-fill { display:block; height:100%; min-width:2px; border-radius:inherit; background:linear-gradient(90deg,var(--leaf),var(--gold)); }
+  .bar-fill.zero { min-width:0; }
+  .bar-value { text-align:right; white-space:nowrap; font-weight:700; }
+  .bar-value small { display:block; color:var(--muted); font-weight:400; }
+  .analysis-list { margin:.25rem 0 0; padding-left:1.2rem; }
+  .analysis-list li { margin:.35rem 0; }
+  .table-panel { overflow:auto; }
+  .analytics-table { width:100%; border-collapse:collapse; }
+  .analytics-table thead th { position:sticky; top:0; background:var(--admin-forest); color:#fff; z-index:1; }
+  .analytics-table th,.analytics-table td { padding:.55rem .65rem; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  .analytics-table tbody tr:nth-child(even) { background:var(--admin-soft); }
+  .analytics-table th:last-child,.analytics-table td:last-child { text-align:right; white-space:nowrap; }
+  .assistant-form { display:grid; gap:.75rem; }
+  .assistant-form textarea { min-height:100px; resize:vertical; }
+  .assistant-output { min-height:140px; white-space:pre-wrap; padding:.85rem; border-radius:8px; background:rgba(223,247,240,.72); border:1px solid var(--line); color:var(--ink); }
+  .learning-panel { display:grid; gap:1rem; padding:1rem; border:1px solid var(--line); border-radius:8px; background:#fff; box-shadow:var(--shadow); }
+  .learning-header { display:flex; flex-wrap:wrap; align-items:start; justify-content:space-between; gap:1rem; }
+  .learning-header h2 { margin:0; color:var(--admin-forest); }
+  .learning-header p { margin:.25rem 0 0; color:var(--muted); }
+  .learning-grid { display:grid; grid-template-columns:minmax(280px,.95fr) minmax(0,1.25fr); gap:1rem; align-items:start; }
+  .learning-kpis { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; }
+  .learning-kpi { padding:.8rem; border:1px solid var(--line); border-radius:8px; background:#f7fbf8; }
+  .learning-kpi span { display:block; color:var(--muted); font-size:.9rem; }
+  .learning-kpi strong { display:block; margin-top:.25rem; color:var(--admin-forest); font-size:1.45rem; line-height:1.1; overflow-wrap:anywhere; }
+  .knowledge-form { display:grid; gap:.65rem; }
+  .knowledge-form label { display:grid; gap:.3rem; font-weight:700; }
+  .knowledge-form textarea { min-height:130px; resize:vertical; }
+  .learning-list { display:grid; gap:.6rem; margin:0; padding:0; list-style:none; }
+  .learning-list li { padding:.75rem; border:1px solid var(--line); border-radius:8px; background:#fbfdfb; }
+  .learning-list strong { color:var(--admin-forest); }
+  .learning-list small { display:block; color:var(--muted); margin-top:.2rem; }
+  .assistant-feedback { display:grid; gap:.65rem; margin-top:.85rem; padding:.85rem; border:1px solid var(--line); border-radius:8px; background:#fbfdfb; }
+  .assistant-feedback[hidden] { display:none; }
+  .assistant-feedback textarea { min-height:88px; resize:vertical; }
+  .feedback-rating-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.45rem; }
+  .feedback-rating-grid button { border:1px solid var(--line); border-radius:8px; padding:.45rem .55rem; background:#fff; color:var(--ink); cursor:pointer; font-weight:800; }
+  .feedback-rating-grid button.is-selected { border-color:var(--admin-green); background:#dff7f0; color:var(--admin-forest); }
+  .feedback-status { min-height:1.2rem; color:var(--muted); margin:0; }
+  .quick-prompts { display:flex; flex-wrap:wrap; gap:.45rem; }
+  .quick-prompts button { border:1px solid var(--line); border-radius:999px; padding:.35rem .6rem; background:#fff; color:var(--ink); cursor:pointer; }
+  .sysadmin-page-section { padding-top:2rem; }
+  .sysadmin-toolbar p { color:var(--muted); margin:0; }
+  @media (max-width:1200px) {
+    .kpi-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .main-grid,.analytics-grid,.report-canvas-grid { grid-template-columns:1fr; }
+  }
+  @media (max-width:760px) {
+    .sysadmin-filters,.kpi-grid { grid-template-columns:1fr; }
+    .bar-row { grid-template-columns:1fr; gap:.35rem; }
+    .bar-value { text-align:left; }
+    .chart-header { display:block; }
+    .chart-stat { text-align:left; margin-top:.5rem; }
+    .chart-canvas-wrap,.chart-panel.compact .chart-canvas-wrap { height:300px; }
+    .ai-report-grid,.ai-report-meta { grid-template-columns:1fr; }
+    .notebook-controls,.notebook-grid { grid-template-columns:1fr; }
+    .learning-grid,.learning-kpis,.feedback-rating-grid { grid-template-columns:1fr; }
+  }
+</style>
+
+<section id="content-main" class="section sysadmin-shell sysadmin-page-section">
+  <div class="sysadmin-report-header">
+    <div>
+      <p class="eyebrow">System administration</p>
+      <h1>System Admin Analytics</h1>
+      <p>Superuser-only census reporting, migration analysis, exports, and realtime assistant.</p>
+    </div>
+    <div class="sysadmin-actions">
+      <a class="button" href="{% url 'admin:index' %}">Django admin</a>
+      <a class="button" href="{% url 'system_admin_export' 'xlsx' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}">Excel dashboard</a>
+      <a class="button" href="{% url 'system_admin_export' 'pdf' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}">PDF report</a>
+      <a class="button" href="{% url 'system_admin_export' 'docx' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}">MS Word document</a>
+      <a class="button" href="{% url 'system_admin_export' 'ipynb' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}">Jupyter notebook</a>
+      <form method="post" action="{% url 'system_admin_logout' %}">
+        {% csrf_token %}
+        <button class="button secondary" type="submit">Sign out</button>
+      </form>
+    </div>
+  </div>
+
+  <form class="sysadmin-filters" method="get" data-filter-form>
+    <label>Ward
+      <select name="ward">
+        <option value="">All wards</option>
+        {% for ward in choices.wards %}
+          {% with ward_id=ward.id|stringformat:"s" %}
+            <option value="{{ ward.id }}"{% if filters.ward == ward_id %} selected{% endif %}>{{ ward.code|stringformat:"02d" }}. {{ ward.name }}</option>
+          {% endwith %}
+        {% endfor %}
+      </select>
+    </label>
+    <label>Age group
+      <select name="age_bucket">
+        <option value="">All ages</option>
+        {% for value,label in choices.age_buckets %}
+          <option value="{{ value }}"{% if filters.age_bucket == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Gender
+      <select name="gender">
+        <option value="">All genders</option>
+        {% for value,label in choices.genders %}
+          <option value="{{ value }}"{% if filters.gender == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Migration
+      <select name="migration_direction">
+        <option value="">All movement</option>
+        {% for value,label in choices.migration_directions %}
+          <option value="{{ value }}"{% if filters.migration_direction == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Collection source
+      <select name="collection_source">
+        <option value="">All sources</option>
+        {% for value,label in choices.collection_sources %}
+          <option value="{{ value }}"{% if filters.collection_source == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Origin province
+      <select name="origin_province">
+        <option value="">All origin provinces</option>
+        {% for province in choices.origin_provinces %}
+          <option value="{{ province }}"{% if filters.origin_province == province %} selected{% endif %}>{{ province }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Current province
+      <select name="current_province">
+        <option value="">All current provinces</option>
+        {% for province in choices.current_provinces %}
+          <option value="{{ province }}"{% if filters.current_province == province %} selected{% endif %}>{{ province }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="sysadmin-filter-actions">
+      <button class="button" type="submit">Apply filters</button>
+      <a class="button" href="{% url 'system_admin_dashboard' %}">Reset</a>
+    </div>
+  </form>
+
+  <div class="kpi-grid">
+    <section class="kpi-card"><span>Census records</span><strong>{{ summary.total_records }}</strong></section>
+    <section class="kpi-card"><span>Android synced</span><strong>{{ summary.mobile_records }}</strong></section>
+    <section class="kpi-card"><span>Member accounts</span><strong>{{ summary.member_accounts }}</strong></section>
+    <section class="kpi-card"><span>Migration in</span><strong>{{ summary.migration_in_total }}</strong></section>
+    <section class="kpi-card"><span>Migration out</span><strong>{{ summary.migration_out_total }}</strong></section>
+    <section class="kpi-card"><span>Latest sync</span><strong>{% if summary.latest_sync %}{{ summary.latest_sync|date:"M j H:i" }}{% else %}None{% endif %}</strong></section>
+  </div>
+
+  <section class="ai-report-panel" aria-label="AI generated analytics report">
+    <div class="ai-report-header">
+      <div>
+        <h2>AI Generated Report</h2>
+        <p>Automatically regenerates when census, ward, profile, account-origin, or reporting logic changes.</p>
+      </div>
+      <div>
+        {% if ai_report_created %}
+          <span class="report-status-pill stale">New version generated</span>
+        {% else %}
+          <span class="report-status-pill">Current version</span>
+        {% endif %}
+      </div>
+    </div>
+    <div class="ai-report-grid">
+      <div>
+        <p class="ai-report-summary">{{ ai_report.ai_summary }}</p>
+        <h3>Recommended admin actions</h3>
+        <ul class="ai-report-recommendations">
+          {% for recommendation in ai_report.ai_recommendations %}
+            <li>{{ recommendation }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div class="sysadmin-shell">
+        <div class="ai-report-meta">
+          <div><span>Version</span><strong>v{{ ai_report.version_number }}</strong></div>
+          <div><span>Generated</span><strong>{{ ai_report.generated_at|date:"Y-m-d H:i" }}</strong></div>
+          <div><span>Filter</span><strong>{% if ai_report.filter_querystring %}{{ ai_report.filter_querystring }}{% else %}All records{% endif %}</strong></div>
+          <div><span>Data fingerprint</span><strong>{{ ai_report.data_signature|slice:":12" }}</strong></div>
+        </div>
+        <form method="post" action="{% url 'system_admin_generate_report' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}">
+          {% csrf_token %}
+          <button class="button" type="submit">Generate updated AI report</button>
+        </form>
+        <div class="table-panel">
+          <h3>Recent versions</h3>
+          <table class="version-history">
+            <thead><tr><th>Version</th><th>Generated</th><th>Records</th></tr></thead>
+            <tbody>
+              {% for version in ai_report_versions %}
+                <tr>
+                  <td>v{{ version.version_number }}</td>
+                  <td>{{ version.generated_at|date:"Y-m-d H:i" }}</td>
+                  <td>{{ version.summary_snapshot.total_records }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="learning-panel" aria-label="AI Learning Center">
+    <div class="learning-header">
+      <div>
+        <h2>AI Learning Center</h2>
+        <p>Approved knowledge retrieval, admin feedback, accuracy monitoring, and controlled training batches.</p>
+      </div>
+      <form method="post" action="{% url 'system_admin_prepare_training_batch' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}">
+        {% csrf_token %}
+        <button class="button" type="submit">Prepare approved training batch</button>
+      </form>
+    </div>
+
+    <div class="learning-kpis">
+      <section class="learning-kpi"><span>Approved knowledge</span><strong>{{ learning_summary.approved_knowledge_total }}</strong></section>
+      <section class="learning-kpi"><span>AI accuracy score</span><strong>{% if learning_summary.accuracy_score is not None %}{{ learning_summary.accuracy_score }}%{% else %}Not scored{% endif %}</strong></section>
+      <section class="learning-kpi"><span>Feedback records</span><strong>{{ learning_summary.feedback_total }}</strong></section>
+      <section class="learning-kpi"><span>Pending review</span><strong>{{ learning_summary.pending_feedback_total }}</strong></section>
+      <section class="learning-kpi"><span>Approved learning</span><strong>{{ learning_summary.approved_learning_total }}</strong></section>
+      <section class="learning-kpi"><span>Training batches</span><strong>{{ learning_summary.training_batch_total }}</strong></section>
+    </div>
+
+    <div class="learning-grid">
+      <section class="analytics-card">
+        <h3>Add approved knowledge</h3>
+        <form class="knowledge-form" method="post" action="{% url 'system_admin_add_knowledge' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}">
+          {% csrf_token %}
+          <label>Title
+            <input name="title" maxlength="180" placeholder="Example: Donation trust account rules" required>
+          </label>
+          <label>Category
+            <select name="category">
+              {% for value,label in knowledge_categories %}
+                <option value="{{ value }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label>Tags
+            <input name="tags" maxlength="240" placeholder="wards, migration, donation, android sync">
+          </label>
+          <label>Approved content
+            <textarea name="content" placeholder="Paste approved policy, ward instruction, report note, or admin procedure." required></textarea>
+          </label>
+          <button class="button" type="submit">Add to AI knowledge base</button>
+        </form>
+      </section>
+
+      <div class="sysadmin-shell">
+        <section class="analytics-card">
+          <h3>Trusted knowledge used by AI</h3>
+          <ul class="learning-list">
+            {% for source in knowledge_sources %}
+              <li>
+                <strong>{{ source.title }}</strong>
+                <small>{{ source.get_category_display }} | {{ source.get_status_display }} | Updated {{ source.updated_at|date:"Y-m-d H:i" }}</small>
+                <p>{{ source.content|truncatechars:180 }}</p>
+              </li>
+            {% empty %}
+              <li><strong>No knowledge records yet.</strong><small>Add approved policies, reports, ward notes, donation rules, and Android sync instructions.</small></li>
+            {% endfor %}
+          </ul>
+        </section>
+
+        <section class="analytics-card table-panel">
+          <h3>Learning records and training history</h3>
+          <table class="analytics-table">
+            <thead><tr><th>Item</th><th>Status</th><th>Count</th></tr></thead>
+            <tbody>
+              {% for batch in training_batches %}
+                <tr><td>{{ batch.title }}<br><small>{{ batch.prepared_at|date:"Y-m-d H:i" }}</small></td><td>{{ batch.get_status_display }}</td><td>{{ batch.source_feedback_count }} feedback / {{ batch.source_knowledge_count }} knowledge</td></tr>
+              {% empty %}
+                <tr><td>Training batches</td><td>None prepared</td><td>0</td></tr>
+              {% endfor %}
+              {% for feedback in recent_ai_feedback %}
+                <tr><td>{{ feedback.question|truncatechars:70 }}</td><td>{{ feedback.get_rating_display }} / {{ feedback.get_learning_status_display }}</td><td>{{ feedback.created_at|date:"Y-m-d H:i" }}</td></tr>
+              {% empty %}
+                <tr><td>Assistant feedback</td><td>No feedback captured</td><td>0</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  {{ chart_payload|json_script:"system-admin-chart-data" }}
+  <div class="report-canvas-grid" aria-label="Graphical analytics dashboard">
+    <section class="chart-panel">
+      <div class="chart-header">
+        <div>
+          <h2>Ward distribution</h2>
+          <p>Breakdown of census records by Tebi LLG ward.</p>
+        </div>
+        <div class="chart-stat"><span>Records</span><strong>{{ summary.total_records }}</strong></div>
+      </div>
+      <div class="chart-canvas-wrap">
+        <canvas id="wardDistributionChart" aria-label="Ward distribution chart" role="img"></canvas>
+      </div>
+    </section>
+
+    <div class="report-canvas-side">
+      <section class="chart-panel compact">
+        <div class="chart-header">
+          <div>
+            <h2>Migration in/out</h2>
+            <p>Movement status for filtered census records.</p>
+          </div>
+          <div class="chart-stat"><span>Out</span><strong>{{ summary.migration_out_total }}</strong></div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="migrationMovementChart" aria-label="Migration in and out chart" role="img"></canvas>
+        </div>
+        <div class="chart-legend" data-legend-for="migrationMovementChart"></div>
+      </section>
+
+      <section class="chart-panel compact">
+        <div class="chart-header">
+          <div>
+            <h2>Age distribution</h2>
+            <p>Age groups across the active filter.</p>
+          </div>
+          <div class="chart-stat"><span>Missing</span><strong>{{ summary.missing_age_total }}</strong></div>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="ageDistributionChart" aria-label="Age distribution chart" role="img"></canvas>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <section class="chart-panel">
+    <div class="chart-header">
+      <div>
+        <h2>Current location concentration</h2>
+        <p>Where Tebi LLG people are currently recorded.</p>
+      </div>
+      <div class="chart-stat"><span>Ward gaps</span><strong>{{ summary.missing_ward_total }}</strong></div>
+    </div>
+    <div class="chart-canvas-wrap">
+      <canvas id="currentLocationChart" aria-label="Current location chart" role="img"></canvas>
+    </div>
+  </section>
+
+  <div class="main-grid">
+    <div class="sysadmin-shell">
+      <section class="jupyter-panel" aria-label="Jupyter data analytics">
+        <div class="jupyter-header">
+          <div>
+            <h2>Jupyter Data Analytics</h2>
+            <p>Notebook-style JavaScript analysis for the active report data.</p>
+          </div>
+          <a class="button" href="{% url 'system_admin_export' 'ipynb' %}{% if filter_querystring %}?{{ filter_querystring }}{% endif %}">Download .ipynb</a>
+        </div>
+        <div class="notebook-controls">
+          <label>Dataset
+            <select data-lab-dataset>
+              <option value="ward">Ward distribution</option>
+              <option value="age">Age distribution</option>
+              <option value="migration">Migration in/out</option>
+              <option value="current">Current locations</option>
+            </select>
+          </label>
+          <label>Search
+            <input type="search" data-lab-search placeholder="Filter labels">
+          </label>
+          <label>Minimum
+            <input type="number" min="0" step="1" value="0" data-lab-min>
+          </label>
+          <label class="checkbox-label">
+            <input type="checkbox" data-lab-hide-zero checked>
+            <span>Hide zero</span>
+          </label>
+        </div>
+        <div class="notebook-grid">
+          <div class="notebook-cell">
+            <div class="notebook-cell-header"><span>In [1]</span><span>JavaScript</span></div>
+            <pre data-lab-code>dataset.filter(row =&gt; row.value &gt;= minimum)</pre>
+          </div>
+          <div class="notebook-cell">
+            <div class="notebook-cell-header"><span>Out [1]</span><span data-lab-count>0 rows</span></div>
+            <div class="notebook-chart-wrap">
+              <canvas id="jupyterFocusChart" aria-label="Jupyter focused analytics chart" role="img"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="notebook-output">
+          <div>
+            <strong data-lab-title>Ward distribution</strong>
+            <p data-lab-insight>No rows selected.</p>
+          </div>
+          <button class="button" type="button" data-copy-lab-question>Ask AI about this analysis</button>
+        </div>
+        <div class="table-panel">
+          <table class="analytics-table">
+            <thead><tr><th>Label</th><th>Total</th><th>Share</th></tr></thead>
+            <tbody data-lab-table></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="analytics-card">
+        <h2>Analysis</h2>
+        <ul class="analysis-list">
+          {% for point in analysis_points %}
+            <li>{{ point }}</li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      <div class="analytics-grid">
+        <section class="analytics-card">
+          <h2>Ward distribution</h2>
+          <div class="bar-chart">
+            {% for row in ward_census_chart_rows %}
+              <div class="bar-row">
+                <div class="bar-label">{{ row.label }}</div>
+                <div class="bar-track"><span class="bar-fill{% if not row.census_total %} zero{% endif %}" style="width:{{ row.bar_percent }}%;"></span></div>
+                <div class="bar-value">{{ row.census_total }}<small>{{ row.share_percent }}%</small></div>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="analytics-card">
+          <h2>Age distribution</h2>
+          <div class="bar-chart">
+            {% for row in age_rows %}
+              <div class="bar-row">
+                <div class="bar-label">{{ row.label }}</div>
+                <div class="bar-track"><span class="bar-fill{% if not row.total %} zero{% endif %}" style="width:{{ row.bar_percent }}%;"></span></div>
+                <div class="bar-value">{{ row.total }}<small>{{ row.share_percent }}%</small></div>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="analytics-card">
+          <h2>Migrations in/out</h2>
+          <div class="bar-chart">
+            {% for row in migration_in_out_rows %}
+              <div class="bar-row">
+                <div class="bar-label">{{ row.label }}</div>
+                <div class="bar-track"><span class="bar-fill{% if not row.total %} zero{% endif %}" style="width:{{ row.bar_percent }}%;"></span></div>
+                <div class="bar-value">{{ row.total }}<small>{{ row.share_percent }}%</small></div>
+              </div>
+            {% endfor %}
+          </div>
+        </section>
+
+        <section class="analytics-card">
+          <h2>Migration direction</h2>
+          <div class="bar-chart">
+            {% for row in migration_rows %}
+              <div class="bar-row">
+                <div class="bar-label">{{ row.label }}</div>
+                <div class="bar-track"><span class="bar-fill{% if not row.total %} zero{% endif %}" style="width:{{ row.bar_percent }}%;"></span></div>
+                <div class="bar-value">{{ row.total }}<small>{{ row.share_percent }}%</small></div>
+              </div>
+            {% empty %}
+              <p>No migration data matches the filter.</p>
+            {% endfor %}
+          </div>
+        </section>
+      </div>
+
+      <section class="analytics-card table-panel">
+        <h2>Ward distribution table</h2>
+        <table class="analytics-table">
+          <thead><tr><th>Ward</th><th>Census records</th><th>Member accounts</th></tr></thead>
+          <tbody>
+            {% for row in ward_rows %}
+              <tr><td>{{ row.label }}</td><td>{{ row.census_total }}</td><td>{{ row.account_total }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+
+      <div class="analytics-grid">
+        <section class="analytics-card table-panel">
+          <h2>Current location table</h2>
+          <table class="analytics-table">
+            <thead><tr><th>Current location</th><th>Total</th></tr></thead>
+            <tbody>
+              {% for row in current_location_rows %}
+                <tr><td>{{ row.label }}</td><td>{{ row.total }}</td></tr>
+              {% empty %}
+                <tr><td colspan="2">No current-location records.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </section>
+        <section class="analytics-card table-panel">
+          <h2>Origin location table</h2>
+          <table class="analytics-table">
+            <thead><tr><th>Origin location</th><th>Total</th></tr></thead>
+            <tbody>
+              {% for row in origin_location_rows %}
+                <tr><td>{{ row.label }}</td><td>{{ row.total }}</td></tr>
+              {% empty %}
+                <tr><td colspan="2">No origin records.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <section class="analytics-card table-panel">
+        <h2>Filtered census records</h2>
+        <table class="analytics-table">
+          <thead><tr><th>Name</th><th>Ward</th><th>Age</th><th>Migration</th><th>Current</th><th>Source</th></tr></thead>
+          <tbody>
+            {% for row in record_rows %}
+              <tr>
+                <td>{{ row.name }}</td>
+                <td>{{ row.ward }}</td>
+                <td>{% if row.age is not None %}{{ row.age }}{% else %}Unknown{% endif %}</td>
+                <td>{{ row.migration }}</td>
+                <td>{{ row.current }}</td>
+                <td>{{ row.source }}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6">No census records match the selected filters.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <aside class="assistant-panel">
+      <h2>Realtime Admin Assistant</h2>
+      <p>Ask about ward distribution, age distribution, migration in/out, locations, exports, or data quality. Answers use the active filters.</p>
+      <form class="assistant-form" data-assistant-form>
+        {% csrf_token %}
+        <textarea name="question" placeholder="Example: Which ward has the highest migration out?"></textarea>
+        <button class="button" type="submit">Analyze filtered data</button>
+      </form>
+      <div class="quick-prompts" aria-label="Quick questions">
+        <button type="button" data-question="Summarize migration in and out">Migration</button>
+        <button type="button" data-question="Show age distribution risks">Age</button>
+        <button type="button" data-question="Which wards need attention?">Wards</button>
+        <button type="button" data-question="How do I export this report?">Exports</button>
+      </div>
+      <pre class="assistant-output" data-assistant-output>{% for point in analysis_points %}- {{ point }}
+{% endfor %}</pre>
+      <div class="assistant-feedback" data-assistant-feedback hidden>
+        <strong>Improve this answer</strong>
+        <div class="feedback-rating-grid" aria-label="AI answer feedback">
+          <button type="button" data-feedback-rating="correct">Correct</button>
+          <button type="button" data-feedback-rating="wrong">Wrong</button>
+          <button type="button" data-feedback-rating="needs_improvement">Needs improvement</button>
+          <button type="button" data-feedback-rating="corrected">Corrected answer</button>
+        </div>
+        <textarea data-feedback-correction placeholder="Write the corrected answer or improvement note for future learning."></textarea>
+        <button class="button" type="button" data-feedback-submit>Save AI feedback</button>
+        <p class="feedback-status" data-feedback-status></p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+(function () {
+  const form = document.querySelector('[data-assistant-form]');
+  const output = document.querySelector('[data-assistant-output]');
+  const filterForm = document.querySelector('[data-filter-form]');
+  const chartScript = document.getElementById('system-admin-chart-data');
+  const chartData = chartScript ? JSON.parse(chartScript.textContent || '{}') : {};
+  const palette = ['#0f7a4b', '#2f80ed', '#f6b82f', '#d9471f', '#7b61ff', '#00a884', '#6b7280', '#b45309'];
+  const labDataset = document.querySelector('[data-lab-dataset]');
+  const labSearch = document.querySelector('[data-lab-search]');
+  const labMin = document.querySelector('[data-lab-min]');
+  const labHideZero = document.querySelector('[data-lab-hide-zero]');
+  const labCode = document.querySelector('[data-lab-code]');
+  const labCount = document.querySelector('[data-lab-count]');
+  const labTitle = document.querySelector('[data-lab-title]');
+  const labInsight = document.querySelector('[data-lab-insight]');
+  const labTable = document.querySelector('[data-lab-table]');
+  const labAskButton = document.querySelector('[data-copy-lab-question]');
+  const feedbackPanel = document.querySelector('[data-assistant-feedback]');
+  const feedbackCorrection = document.querySelector('[data-feedback-correction]');
+  const feedbackSubmit = document.querySelector('[data-feedback-submit]');
+  const feedbackStatus = document.querySelector('[data-feedback-status]');
+  const feedbackRatingButtons = Array.from(document.querySelectorAll('[data-feedback-rating]'));
+  let selectedFeedbackRating = '';
+  let lastAssistantQuestion = '';
+  let lastAssistantAnswer = '';
+  let lastAssistantKnowledge = [];
+  let lastAssistantSummary = {};
+  const datasetLabels = {
+    ward: 'Ward distribution',
+    age: 'Age distribution',
+    migration: 'Migration in/out',
+    current: 'Current locations'
+  };
+
+  function rowsFor(key, limit) {
+    const rows = (chartData[key] || []).map(function (row) {
+      return {label: String(row.label || 'Unspecified'), value: Number(row.value) || 0};
+    });
+    const filtered = rows.slice(0, limit);
+    return filtered.length ? filtered : [{label: 'No records', value: 0}];
+  }
+
+  function setupCanvas(canvas) {
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(280, rect.width);
+    const height = Math.max(220, rect.height);
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.floor(width * ratio);
+    canvas.height = Math.floor(height * ratio);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+    ctx.font = '12px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.textBaseline = 'middle';
+    return {ctx: ctx, width: width, height: height};
+  }
+
+  function truncateLabel(ctx, label, maxWidth) {
+    if (ctx.measureText(label).width <= maxWidth) return label;
+    let text = label;
+    while (text.length > 4 && ctx.measureText(text + '...').width > maxWidth) {
+      text = text.slice(0, -1);
+    }
+    return text + '...';
+  }
+
+  function drawGrid(ctx, left, top, width, height) {
+    ctx.strokeStyle = '#e2e8e2';
+    ctx.lineWidth = 1;
+    for (let index = 0; index <= 4; index += 1) {
+      const x = left + (width * index / 4);
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, top + height);
+      ctx.stroke();
+    }
+  }
+
+  function drawHorizontalBarChart(canvasId, rows, options) {
+    const canvas = document.getElementById(canvasId);
+    const prepared = setupCanvas(canvas);
+    if (!prepared) return;
+    const ctx = prepared.ctx;
+    const width = prepared.width;
+    const height = prepared.height;
+    const maxValue = Math.max.apply(null, rows.map(function (row) { return row.value; }).concat([1]));
+    const left = Math.min(230, Math.max(132, width * 0.32));
+    const top = 18;
+    const right = 46;
+    const bottom = 26;
+    const chartWidth = width - left - right;
+    const chartHeight = height - top - bottom;
+    const rowHeight = chartHeight / rows.length;
+    drawGrid(ctx, left, top, chartWidth, chartHeight);
+    rows.forEach(function (row, index) {
+      const color = palette[index % palette.length];
+      const y = top + (index * rowHeight) + (rowHeight * 0.5);
+      const barHeight = Math.max(9, Math.min(20, rowHeight * 0.54));
+      const barWidth = row.value ? Math.max(2, (row.value / maxValue) * chartWidth) : 0;
+      ctx.fillStyle = '#10231c';
+      ctx.textAlign = 'left';
+      ctx.fillText(truncateLabel(ctx, row.label, left - 20), 6, y);
+      ctx.fillStyle = '#e8f0eb';
+      ctx.fillRect(left, y - (barHeight / 2), chartWidth, barHeight);
+      ctx.fillStyle = color;
+      ctx.fillRect(left, y - (barHeight / 2), barWidth, barHeight);
+      ctx.fillStyle = '#10231c';
+      ctx.textAlign = 'right';
+      ctx.font = '700 12px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(String(row.value), width - 8, y);
+      ctx.font = '12px system-ui, -apple-system, Segoe UI, sans-serif';
+    });
+    ctx.fillStyle = '#647067';
+    ctx.textAlign = 'right';
+    ctx.fillText(options && options.axisLabel ? options.axisLabel : 'Records', width - 8, height - 10);
+  }
+
+  function drawVerticalBarChart(canvasId, rows) {
+    const canvas = document.getElementById(canvasId);
+    const prepared = setupCanvas(canvas);
+    if (!prepared) return;
+    const ctx = prepared.ctx;
+    const width = prepared.width;
+    const height = prepared.height;
+    const left = 38;
+    const top = 18;
+    const bottom = 54;
+    const right = 14;
+    const chartWidth = width - left - right;
+    const chartHeight = height - top - bottom;
+    const maxValue = Math.max.apply(null, rows.map(function (row) { return row.value; }).concat([1]));
+    ctx.strokeStyle = '#e2e8e2';
+    ctx.lineWidth = 1;
+    for (let index = 0; index <= 4; index += 1) {
+      const y = top + chartHeight - (chartHeight * index / 4);
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(left + chartWidth, y);
+      ctx.stroke();
+    }
+    const slot = chartWidth / rows.length;
+    const barWidth = Math.max(18, Math.min(42, slot * 0.55));
+    rows.forEach(function (row, index) {
+      const barHeight = row.value ? Math.max(2, (row.value / maxValue) * chartHeight) : 0;
+      const x = left + (index * slot) + ((slot - barWidth) / 2);
+      const y = top + chartHeight - barHeight;
+      ctx.fillStyle = palette[index % palette.length];
+      ctx.fillRect(x, y, barWidth, barHeight);
+      ctx.fillStyle = '#10231c';
+      ctx.textAlign = 'center';
+      ctx.font = '700 12px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(String(row.value), x + (barWidth / 2), Math.max(top + 10, y - 10));
+      ctx.save();
+      ctx.translate(x + (barWidth / 2), height - 28);
+      ctx.rotate(-0.58);
+      ctx.font = '11px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(truncateLabel(ctx, row.label, 70), 0, 0);
+      ctx.restore();
+    });
+  }
+
+  function drawDoughnutChart(canvasId, rows) {
+    const canvas = document.getElementById(canvasId);
+    const prepared = setupCanvas(canvas);
+    if (!prepared) return;
+    const ctx = prepared.ctx;
+    const width = prepared.width;
+    const height = prepared.height;
+    const total = rows.reduce(function (sum, row) { return sum + row.value; }, 0);
+    const cx = width * 0.42;
+    const cy = height * 0.5;
+    const radius = Math.min(width, height) * 0.32;
+    ctx.lineWidth = Math.max(24, radius * 0.34);
+    if (!total) {
+      ctx.strokeStyle = '#d8e2da';
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = '#647067';
+      ctx.textAlign = 'center';
+      ctx.font = '700 13px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText('No records', cx, cy);
+      renderLegend(canvasId, rows);
+      return;
+    }
+    let start = -Math.PI / 2;
+    rows.forEach(function (row, index) {
+      const arc = (row.value / total) * Math.PI * 2;
+      ctx.strokeStyle = palette[index % palette.length];
+      ctx.beginPath();
+      ctx.arc(cx, cy, radius, start, start + arc);
+      ctx.stroke();
+      start += arc;
+    });
+    ctx.fillStyle = '#10231c';
+    ctx.textAlign = 'center';
+    ctx.font = '700 22px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillText(String(total), cx, cy - 8);
+    ctx.font = '12px system-ui, -apple-system, Segoe UI, sans-serif';
+    ctx.fillStyle = '#647067';
+    ctx.fillText('total', cx, cy + 15);
+    renderLegend(canvasId, rows);
+  }
+
+  function renderLegend(canvasId, rows) {
+    const legend = document.querySelector('[data-legend-for="' + canvasId + '"]');
+    if (!legend) return;
+    legend.innerHTML = '';
+    rows.forEach(function (row, index) {
+      const item = document.createElement('span');
+      const swatch = document.createElement('i');
+      swatch.style.setProperty('--legend-color', palette[index % palette.length]);
+      item.appendChild(swatch);
+      item.appendChild(document.createTextNode(row.label + ' (' + row.value + ')'));
+      legend.appendChild(item);
+    });
+  }
+
+  function drawAllCharts() {
+    drawHorizontalBarChart('wardDistributionChart', rowsFor('ward', 19), {axisLabel: 'Census records'});
+    drawDoughnutChart('migrationMovementChart', rowsFor('migration', 5));
+    drawVerticalBarChart('ageDistributionChart', rowsFor('age', 7));
+    drawHorizontalBarChart('currentLocationChart', rowsFor('current', 8), {axisLabel: 'People'});
+    renderNotebookLab();
+  }
+
+  function notebookRows() {
+    if (!labDataset) return [];
+    const dataset = labDataset.value || 'ward';
+    const search = (labSearch && labSearch.value ? labSearch.value : '').trim().toLowerCase();
+    const minimum = Math.max(0, Number(labMin && labMin.value ? labMin.value : 0) || 0);
+    const hideZero = !labHideZero || labHideZero.checked;
+    return rowsFor(dataset, 60).filter(function (row) {
+      if (hideZero && !row.value) return false;
+      if (row.value < minimum) return false;
+      if (search && row.label.toLowerCase().indexOf(search) === -1) return false;
+      return true;
+    });
+  }
+
+  function renderNotebookTable(rows, total) {
+    if (!labTable) return;
+    labTable.innerHTML = '';
+    const visibleRows = rows.slice(0, 12);
+    if (!visibleRows.length) {
+      const empty = document.createElement('tr');
+      empty.innerHTML = '<td colspan="3">No matching rows.</td>';
+      labTable.appendChild(empty);
+      return;
+    }
+    visibleRows.forEach(function (row) {
+      const tr = document.createElement('tr');
+      const share = total ? ((row.value / total) * 100).toFixed(1) + '%' : '0%';
+      const label = document.createElement('td');
+      const value = document.createElement('td');
+      const shareCell = document.createElement('td');
+      label.textContent = row.label;
+      value.textContent = String(row.value);
+      shareCell.textContent = share;
+      tr.appendChild(label);
+      tr.appendChild(value);
+      tr.appendChild(shareCell);
+      labTable.appendChild(tr);
+    });
+  }
+
+  function renderNotebookLab() {
+    if (!labDataset) return;
+    const dataset = labDataset.value || 'ward';
+    const rows = notebookRows();
+    const chartRows = rows.length ? rows.slice(0, 12) : [{label: 'No matching rows', value: 0}];
+    const total = rows.reduce(function (sum, row) { return sum + row.value; }, 0);
+    const topRow = rows.slice().sort(function (a, b) { return b.value - a.value; })[0];
+    drawHorizontalBarChart('jupyterFocusChart', chartRows, {axisLabel: 'Count'});
+    renderNotebookTable(rows, total);
+    if (labTitle) labTitle.textContent = datasetLabels[dataset] || 'Data analytics';
+    if (labCount) labCount.textContent = rows.length + (rows.length === 1 ? ' row' : ' rows');
+    if (labCode) {
+      const minimum = Math.max(0, Number(labMin && labMin.value ? labMin.value : 0) || 0);
+      const search = labSearch && labSearch.value ? labSearch.value : '';
+      labCode.textContent = "dataset = chartData['" + dataset + "']\nminimum = " + minimum + "\nsearch = '" + search + "'\nfiltered = dataset.filter(row => row.value >= minimum)";
+    }
+    if (labInsight) {
+      labInsight.textContent = topRow ? topRow.label + ' is highest with ' + topRow.value + ' records from ' + total + ' filtered records.' : 'No rows match the current JavaScript filters.';
+    }
+  }
+
+  [labDataset, labSearch, labMin, labHideZero].forEach(function (element) {
+    if (!element) return;
+    element.addEventListener('input', renderNotebookLab);
+    element.addEventListener('change', renderNotebookLab);
+  });
+
+  drawAllCharts();
+  window.addEventListener('resize', drawAllCharts);
+
+  if (!form || !output || !filterForm) return;
+
+  function currentFilters() {
+    const data = new FormData(filterForm);
+    const filters = {};
+    for (const [key, value] of data.entries()) {
+      if (value) filters[key] = value;
+    }
+    return filters;
+  }
+
+  async function ask(question) {
+    if (!question.trim()) return;
+    output.textContent = 'Analyzing filtered data...';
+    if (feedbackPanel) feedbackPanel.hidden = true;
+    selectedFeedbackRating = '';
+    feedbackRatingButtons.forEach(function (button) { button.classList.remove('is-selected'); });
+    if (feedbackStatus) feedbackStatus.textContent = '';
+    const csrf = form.querySelector('[name=csrfmiddlewaretoken]').value;
+    const response = await fetch("{% url 'system_admin_assistant' %}", {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+      body: JSON.stringify({question: question, filters: currentFilters()})
+    });
+    const payload = await response.json();
+    output.textContent = payload.answer || payload.detail || 'No response available.';
+    lastAssistantQuestion = question;
+    lastAssistantAnswer = payload.answer || '';
+    lastAssistantKnowledge = payload.knowledge_sources || [];
+    lastAssistantSummary = payload.summary || {};
+    if (feedbackPanel && lastAssistantAnswer) feedbackPanel.hidden = false;
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    ask(form.elements.question.value);
+  });
+  document.querySelectorAll('[data-question]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      form.elements.question.value = button.dataset.question;
+      ask(button.dataset.question);
+    });
+  });
+  if (labAskButton) {
+    labAskButton.addEventListener('click', function () {
+      const dataset = labDataset ? labDataset.value : 'ward';
+      const rows = notebookRows().slice(0, 6);
+      const summary = rows.map(function (row) {
+        return row.label + ': ' + row.value;
+      }).join('; ') || 'No matching rows';
+      const question = 'Analyze this Jupyter data view for ' + (datasetLabels[dataset] || dataset) + '. Top filtered rows: ' + summary;
+      form.elements.question.value = question;
+      ask(question);
+    });
+  }
+  feedbackRatingButtons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      selectedFeedbackRating = button.dataset.feedbackRating || '';
+      feedbackRatingButtons.forEach(function (item) {
+        item.classList.toggle('is-selected', item === button);
+      });
+      if (feedbackStatus) feedbackStatus.textContent = '';
+    });
+  });
+  if (feedbackSubmit) {
+    feedbackSubmit.addEventListener('click', async function () {
+      if (!lastAssistantQuestion || !lastAssistantAnswer) return;
+      if (!selectedFeedbackRating) {
+        if (feedbackStatus) feedbackStatus.textContent = 'Select a feedback rating first.';
+        return;
+      }
+      const csrf = form.querySelector('[name=csrfmiddlewaretoken]').value;
+      if (feedbackStatus) feedbackStatus.textContent = 'Saving feedback...';
+      const response = await fetch("{% url 'system_admin_assistant_feedback' %}", {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+        body: JSON.stringify({
+          question: lastAssistantQuestion,
+          answer: lastAssistantAnswer,
+          rating: selectedFeedbackRating,
+          corrected_answer: feedbackCorrection ? feedbackCorrection.value : '',
+          filters: currentFilters(),
+          knowledge_sources: lastAssistantKnowledge,
+          summary: lastAssistantSummary
+        })
+      });
+      const payload = await response.json();
+      if (response.ok) {
+        if (feedbackStatus) feedbackStatus.textContent = 'Feedback saved as ' + payload.learning_status + '.';
+        if (feedbackCorrection) feedbackCorrection.value = '';
+      } else if (feedbackStatus) {
+        feedbackStatus.textContent = payload.detail || 'Feedback could not be saved.';
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}

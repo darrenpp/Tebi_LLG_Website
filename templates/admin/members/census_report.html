@@ -1,0 +1,266 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+  .report-actions { margin: 0 0 1rem; }
+  .report-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0 1.5rem; }
+  .report-summary section { padding: 1rem; border: 1px solid var(--hairline-color); border-radius: 8px; background: var(--body-bg); }
+  .report-summary strong { display: block; font-size: 1.9rem; line-height: 1.1; }
+  .report-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.25rem; }
+  .report-panel { min-width: 0; }
+  .report-panel h2 { margin: 0 0 .65rem; }
+  .report-section-title { margin: 1.75rem 0 .85rem; }
+  .report-chart-grid { margin-bottom: 1.5rem; }
+  .report-chart-panel { padding: 1rem; border: 1px solid var(--hairline-color); border-radius: 8px; background: var(--body-bg); }
+  .report-bar-chart { display: grid; gap: .65rem; }
+  .report-bar-row { display: grid; grid-template-columns: minmax(120px, .8fr) minmax(160px, 1.4fr) 72px; gap: .75rem; align-items: center; }
+  .report-bar-label { overflow-wrap: anywhere; color: var(--body-fg); }
+  .report-bar-track { height: 1rem; border-radius: 999px; background: var(--hairline-color); overflow: hidden; }
+  .report-bar-fill { display: block; height: 100%; min-width: 2px; border-radius: inherit; background: var(--primary); }
+  .report-bar-fill.is-zero { min-width: 0; }
+  .report-bar-value { text-align: right; white-space: nowrap; font-weight: 700; }
+  .report-bar-value span { display: block; color: var(--body-quiet-color); font-size: .78rem; font-weight: 400; }
+  .report-table { width: 100%; border-collapse: collapse; }
+  .report-table th, .report-table td { padding: .55rem .65rem; border-bottom: 1px solid var(--hairline-color); text-align: left; vertical-align: top; }
+  .report-table th:last-child, .report-table td:last-child { text-align: right; white-space: nowrap; }
+  .report-empty { color: var(--body-quiet-color); font-style: italic; }
+  @media (max-width: 960px) {
+    .report-summary, .report-grid { grid-template-columns: 1fr; }
+    .report-bar-row { grid-template-columns: 1fr; gap: .35rem; }
+    .report-bar-value { text-align: left; }
+  }
+</style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a>
+  &rsaquo; <a href="{{ census_changelist_url }}">Census records</a>
+  &rsaquo; Census migration analytics
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p class="report-actions">
+    <a class="button" href="{{ census_changelist_url }}">Back to census records</a>
+  </p>
+
+  <div class="report-summary">
+    <section>
+      <span>Total census records</span>
+      <strong>{{ total_records }}</strong>
+    </section>
+    <section>
+      <span>Synced from Android</span>
+      <strong>{{ mobile_records }}</strong>
+    </section>
+    <section>
+      <span>Member accounts</span>
+      <strong>{{ total_accounts }}</strong>
+    </section>
+    <section>
+      <span>Latest mobile sync</span>
+      <strong>{% if latest_sync %}{{ latest_sync|date:"Y-m-d H:i" }}{% else %}None{% endif %}</strong>
+    </section>
+  </div>
+
+  <h2 class="report-section-title">Analytics Graphs</h2>
+  <div class="report-grid report-chart-grid">
+    <section class="report-panel report-chart-panel">
+      <h2>Ward census graph</h2>
+      <div class="report-bar-chart" role="list">
+        {% for row in ward_census_chart_rows %}
+          <div class="report-bar-row" role="listitem">
+            <div class="report-bar-label">{{ row.label }}</div>
+            <div class="report-bar-track" aria-label="{{ row.label }} census records: {{ row.census_total }}">
+              <span class="report-bar-fill{% if not row.census_total %} is-zero{% endif %}" style="width: {{ row.bar_percent }}%;"></span>
+            </div>
+            <div class="report-bar-value">{{ row.census_total }}<span>{{ row.share_percent }}%</span></div>
+          </div>
+        {% empty %}
+          <p class="report-empty">No ward data is available.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="report-panel report-chart-panel">
+      <h2>Member account ward graph</h2>
+      <div class="report-bar-chart" role="list">
+        {% for row in ward_account_chart_rows %}
+          <div class="report-bar-row" role="listitem">
+            <div class="report-bar-label">{{ row.label }}</div>
+            <div class="report-bar-track" aria-label="{{ row.label }} member accounts: {{ row.account_total }}">
+              <span class="report-bar-fill{% if not row.account_total %} is-zero{% endif %}" style="width: {{ row.bar_percent }}%;"></span>
+            </div>
+            <div class="report-bar-value">{{ row.account_total }}<span>{{ row.share_percent }}%</span></div>
+          </div>
+        {% empty %}
+          <p class="report-empty">No account ward data is available.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="report-panel report-chart-panel">
+      <h2>Migration movement graph</h2>
+      <div class="report-bar-chart" role="list">
+        {% for row in migration_rows %}
+          <div class="report-bar-row" role="listitem">
+            <div class="report-bar-label">{{ row.label }}</div>
+            <div class="report-bar-track" aria-label="{{ row.label }} total: {{ row.total }}">
+              <span class="report-bar-fill{% if not row.total %} is-zero{% endif %}" style="width: {{ row.bar_percent }}%;"></span>
+            </div>
+            <div class="report-bar-value">{{ row.total }}<span>{{ row.share_percent }}%</span></div>
+          </div>
+        {% empty %}
+          <p class="report-empty">No migration data has been collected.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="report-panel report-chart-panel">
+      <h2>Current location graph</h2>
+      <div class="report-bar-chart" role="list">
+        {% for row in current_rows|slice:":10" %}
+          <div class="report-bar-row" role="listitem">
+            <div class="report-bar-label">{{ row.label|default:"Unspecified" }}</div>
+            <div class="report-bar-track" aria-label="{{ row.label }} total: {{ row.total }}">
+              <span class="report-bar-fill{% if not row.total %} is-zero{% endif %}" style="width: {{ row.bar_percent }}%;"></span>
+            </div>
+            <div class="report-bar-value">{{ row.total }}<span>{{ row.share_percent }}%</span></div>
+          </div>
+        {% empty %}
+          <p class="report-empty">No current-location data has been collected.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="report-panel report-chart-panel">
+      <h2>Account creation origin graph</h2>
+      <div class="report-bar-chart" role="list">
+        {% for row in account_rows|slice:":10" %}
+          <div class="report-bar-row" role="listitem">
+            <div class="report-bar-label">{{ row.label|default:"Unspecified" }}</div>
+            <div class="report-bar-track" aria-label="{{ row.label }} total: {{ row.total }}">
+              <span class="report-bar-fill{% if not row.total %} is-zero{% endif %}" style="width: {{ row.bar_percent }}%;"></span>
+            </div>
+            <div class="report-bar-value">{{ row.total }}<span>{{ row.share_percent }}%</span></div>
+          </div>
+        {% empty %}
+          <p class="report-empty">No member account locations have been recorded.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="report-panel report-chart-panel">
+      <h2>Migration origin graph</h2>
+      <div class="report-bar-chart" role="list">
+        {% for row in origin_rows|slice:":10" %}
+          <div class="report-bar-row" role="listitem">
+            <div class="report-bar-label">{{ row.label|default:"Unspecified" }}</div>
+            <div class="report-bar-track" aria-label="{{ row.label }} total: {{ row.total }}">
+              <span class="report-bar-fill{% if not row.total %} is-zero{% endif %}" style="width: {{ row.bar_percent }}%;"></span>
+            </div>
+            <div class="report-bar-value">{{ row.total }}<span>{{ row.share_percent }}%</span></div>
+          </div>
+        {% empty %}
+          <p class="report-empty">No origin data has been collected.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <h2 class="report-section-title">Analytics Tables</h2>
+  <div class="report-panel">
+    <h2>Tebi LLG ward breakdown</h2>
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th>Ward</th>
+          <th>Census records</th>
+          <th>Member accounts</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ward in ward_rows %}
+          <tr>
+            <td>{{ ward.code|stringformat:"02d" }}. {{ ward.name }}</td>
+            <td>{{ ward.census_total }}</td>
+            <td>{{ ward.account_total }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3" class="report-empty">No wards are active.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="report-grid">
+    <section class="report-panel">
+      <h2>Migration movement</h2>
+      <table class="report-table">
+        <thead><tr><th>Movement</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for row in migration_rows %}
+            <tr><td>{{ row.label }}</td><td>{{ row.total }}</td></tr>
+          {% empty %}
+            <tr><td colspan="2" class="report-empty">No migration data has been collected.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="report-panel">
+      <h2>Account creation origin</h2>
+      <table class="report-table">
+        <thead><tr><th>Scope and place</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for row in account_rows %}
+            <tr>
+              <td>{{ row.scope }}<br>{{ row.llg }}{% if row.district %}, {{ row.district }}{% endif %}{% if row.province %}, {{ row.province }}{% endif %}{% if row.country %}, {{ row.country }}{% endif %}</td>
+              <td>{{ row.total }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="report-empty">No member account locations have been recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="report-panel">
+      <h2>Migration origins</h2>
+      <table class="report-table">
+        <thead><tr><th>Origin</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for row in origin_rows %}
+            <tr>
+              <td>{{ row.origin_llg }}{% if row.origin_district %}, {{ row.origin_district }}{% endif %}{% if row.origin_province %}, {{ row.origin_province }}{% endif %}{% if row.origin_country %}, {{ row.origin_country }}{% endif %}</td>
+              <td>{{ row.total }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="report-empty">No origin data has been collected.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="report-panel">
+      <h2>Current locations</h2>
+      <table class="report-table">
+        <thead><tr><th>Current place</th><th>Total</th></tr></thead>
+        <tbody>
+          {% for row in current_rows %}
+            <tr>
+              <td>{{ row.current_llg }}{% if row.current_district %}, {{ row.current_district }}{% endif %}{% if row.current_province %}, {{ row.current_province }}{% endif %}{% if row.current_country %}, {{ row.current_country }}{% endif %}</td>
+              <td>{{ row.total }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="2" class="report-empty">No current-location data has been collected.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+</div>
+{% endblock %}

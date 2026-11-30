@@ -11,4 +11,10 @@
 {% endif %}
 {% endblock %}
 
-{% block nav-global %}{% endblock %}
+{% block nav-global %}
+{% if user.is_active and user.is_superuser %}
+<div style="margin-top:.5rem;">
+  <a href="{% url 'system_admin_dashboard' %}">System Admin Analytics</a>
+</div>
+{% endif %}
+{% endblock %}

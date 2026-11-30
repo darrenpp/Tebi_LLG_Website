@@ -1,0 +1,24 @@
+{
+  "name": "Tebi LLG Platform",
+  "short_name": "Tebi LLG",
+  "description": "Offline-capable Tebi LLG community, census, reporting, and administration platform.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fffaf0",
+  "theme_color": "#063f2d",
+  "icons": [
+    {
+      "src": "/static/core/img/logo.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/core/img/logo.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

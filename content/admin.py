@@ -1,6 +1,6 @@
 ﻿from django.contrib import admin
 from django.utils import timezone
-from .models import ApprovalStatus, Document, Event, FAQ, GalleryItem, HeroSlide, NewsPost, Program, Video
+from .models import ApprovalStatus, Document, DonationAccount, Event, FAQ, GalleryItem, HeroSlide, NewsPost, Program, Video
 
 @admin.register(HeroSlide)
 class HeroSlideAdmin(admin.ModelAdmin):
@@ -42,6 +42,17 @@ class VideoAdmin(admin.ModelAdmin):
 @admin.register(Document)
 class DocumentAdmin(admin.ModelAdmin):
     list_display = ('title', 'sort_order', 'is_public'); list_editable = ('sort_order', 'is_public')
+@admin.register(DonationAccount)
+class DonationAccountAdmin(admin.ModelAdmin):
+    list_display = ('title', 'bank_name', 'account_name', 'show_on_homepage', 'is_active', 'sort_order', 'updated_at')
+    list_editable = ('show_on_homepage', 'is_active', 'sort_order')
+    list_filter = ('is_active', 'show_on_homepage', 'bank_name')
+    search_fields = ('title', 'account_name', 'bank_name', 'branch_name', 'account_number')
+    fieldsets = (
+        ('Publishing', {'fields': ('title', 'show_on_homepage', 'is_active', 'sort_order')}),
+        ('Trust account details', {'fields': ('account_name', 'bank_name', 'branch_name', 'account_number', 'branch_or_bsb_code', 'swift_code')}),
+        ('Donation instructions', {'fields': ('payment_reference_hint', 'instructions', 'confirmation_document')}),
+    )
 @admin.register(Event)
 class EventAdmin(admin.ModelAdmin):
     list_display = ('title', 'start_date', 'location', 'is_public'); list_filter = ('is_public', 'start_date')
